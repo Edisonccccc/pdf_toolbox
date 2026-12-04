@@ -1,0 +1,210 @@
+# 网页版的 Python 部分：在浏览器里（Pyodide）运行，复用 pdf_edit.py
+import difflib
+import io
+import json
+import contextlib
+
+import pymupdf
+import pdf_edit as pe
+
+DOC = None
+SRC = "/tmp/in.pdf"
+ZOOM = 2.5
+
+
+def _lines(page):
+    """把同一基线上的文字合并成一行（PDF 常把每个词单独存放）。表格里隔得很远的列仍分开。"""
+    spans = [s for line, ss in pe.iter_lines(page) if pe.horizontal(line) for s in ss if s["text"]]
+    spans.sort(key=lambda s: (s["origin"][1], s["bbox"][0]))
+    groups = []
+    for s in spans:
+        g = groups[-1] if groups else None
+        if g and abs(s["origin"][1] - g[0]["origin"][1]) <= 0.35 * max(s["size"], g[0]["size"]):
+            g.append(s)
+        else:
+            groups.append([s])
+    rows = []
+    for g in groups:
+        g.sort(key=lambda s: s["bbox"][0])
+        row = [g[0]]
+        for s in g[1:]:
+            gap = s["bbox"][0] - row[-1]["bbox"][2]
+            if gap > 3 * max(s["size"], row[-1]["size"]):
+                rows.append(row)
+                row = [s]
+            else:
+                row.append(s)
+        rows.append(row)
+    return rows
+
+
+def _chars(spans):
+    """一行的字符，每个字记下属于第几段；词之间看得见的空隙补一个空格。"""
+    chars = []
+    for k, s in enumerate(spans):
+        if k and chars and not chars[-1][0].isspace() and not s["text"][:1].isspace():
+            gap = s["bbox"][0] - spans[k - 1]["bbox"][2]
+            if gap > 0.15 * min(s["size"], spans[k - 1]["size"]):
+                chars.append((" ", k - 1))
+        chars += [(c, k) for c in s["text"]]
+    return chars
+
+
+def _fam(s):
+    low, fl = s["font"].lower(), s["flags"]
+    if fl & 8 or any(k in low for k in ("courier", "mono", "consol")):
+        return "mono"
+    if (fl & 4 or any(k in low for k in ("times", "serif", "song", "ming", "georgia", "garamond", "roman"))) and "sans" not in low:
+        return "serif"
+    return "sans"
+
+
+def _bg(pix, r):
+    """取文字框四周的像素，出现最多的颜色当作底色。"""
+    pts, k = [], ZOOM
+    x0, y0, x1, y1 = (r.x0 - 1) * k, (r.y0 - 1) * k, (r.x1 + 1) * k, (r.y1 + 1) * k
+    for t in range(9):
+        x = x0 + (x1 - x0) * t / 8
+        y = y0 + (y1 - y0) * t / 8
+        pts += [(x, y0), (x, y1), (x0, y), (x1, y)]
+    cnt = {}
+    for x, y in pts:
+        x = min(max(int(x), 0), pix.width - 1)
+        y = min(max(int(y), 0), pix.height - 1)
+        p = pix.pixel(x, y)[:3]
+        key = tuple(v >> 4 for v in p)
+        n, _ = cnt.get(key, (0, p))
+        cnt[key] = (n + 1, p)
+    return list(max(cnt.values())[1])
+
+
+def open_pdf():
+    global DOC
+    DOC = pymupdf.open(SRC)
+    if DOC.needs_pass:
+        raise ValueError("这个 PDF 有密码保护，暂不支持")
+    return json.dumps([[p.rect.width, p.rect.height] for p in DOC])
+
+
+def render(pno, out_path, use_output=False):
+    doc = pymupdf.open("/tmp/out.pdf") if use_output else DOC
+    page = doc[pno]
+    pix = page.get_pixmap(matrix=pymupdf.Matrix(ZOOM, ZOOM), alpha=False)
+    pix.save(out_path)
+    if use_output:
+        return "[]"
+    lines = []
+    for i, spans in enumerate(_lines(page)):
+        text = "".join(c for c, _ in _chars(spans))
+        if not text.strip():
+            continue
+        r = pymupdf.Rect(spans[0]["bbox"])
+        for s in spans[1:]:
+            r |= pymupdf.Rect(s["bbox"])
+        main = max(spans, key=lambda s: len(s["text"].strip()))
+        c = main["color"]
+        lines.append({
+            "i": i, "text": text, "box": [r.x0, r.y0, r.x1, r.y1], "size": main["size"],
+            "color": [(c >> 16) & 255, (c >> 8) & 255, c & 255], "bg": _bg(pix, r),
+            "fam": _fam(main), "bold": bool(main["flags"] & 16) or "bold" in main["font"].lower(),
+            "italic": bool(main["flags"] & 2),
+        })
+    return json.dumps(lines, ensure_ascii=False)
+
+
+def _line_edits(doc, changes):
+    """把“某行 → 新文字”变成 pdf_edit 的改写记录：只重写真正变了的那几段，每个字保留原样式。"""
+    edits, by_page = [], {}
+    for c in changes:
+        by_page.setdefault(c["p"], {})[c["i"]] = c["new"]
+    for pno, m in by_page.items():
+        lines = _lines(doc[pno])
+        for i, new in m.items():
+            spans = lines[i]
+            chars = _chars(spans)
+            old = "".join(ch for ch, _ in chars)
+            if new == old:
+                continue
+            out, touched = [], set()
+            for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes():
+                if op == "equal":
+                    out += chars[i1:i2]
+                    continue
+                touched.update(chars[k][1] for k in range(i1, i2))
+                for j in range(j1, j2):
+                    src = min(i1 + (j - j1), i2 - 1) if i2 > i1 else (i1 if i1 < len(chars) else i1 - 1)
+                    st = chars[max(src, 0)][1]
+                    touched.add(st)
+                    out.append((new[j], st))
+            if not touched:
+                continue
+            a, b = min(touched), max(touched)
+            seg = [(ch, k) for ch, k in out if a <= k <= b]
+            while b < len(spans) - 1 and seg and seg[-1][0] == " ":
+                seg.pop()  # 段尾的词间空格由后面原样保留的词负责
+            runs = []
+            for ch, k in seg:
+                if runs and runs[-1][1] == k:
+                    runs[-1][0] += ch
+                else:
+                    runs.append([ch, k])
+            box = pymupdf.Rect(spans[a]["bbox"])
+            for s in spans[a + 1:b + 1]:
+                box |= pymupdf.Rect(s["bbox"])
+            rec = pe.span_record(pno, spans[a], text="".join(ch for ch, k in chars if a <= k <= b).strip(), bbox=box)
+            rec["new"] = "".join(ch for ch, _ in seg)
+            if b + 1 < len(spans):
+                rec["limit"] = spans[b + 1]["bbox"][0] - 0.3 * spans[b]["size"]
+            else:
+                rec["limit"] = doc[pno].rect.width - 28
+            rec["runs"] = [[t, pe.span_record(pno, spans[k])] for t, k in runs]
+            edits.append(rec)
+    return edits
+
+
+def build(changes_json, font_path, fit):
+    doc = pymupdf.open(SRC)
+    edits = _line_edits(doc, json.loads(changes_json))
+    fonts = pe.FontPicker(doc, font_path or None, True)
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        n = pe.apply_edits(doc, edits, fonts, bool(fit))
+    doc.save("/tmp/out.pdf", garbage=3, deflate=True)
+    return json.dumps({"n": n, "log": buf.getvalue()}, ensure_ascii=False)
+
+
+def make_demo():
+    d = pymupdf.open()
+    p = d.new_page()
+    p.draw_rect(pymupdf.Rect(0, 0, 595, 90), color=None, fill=(.11, .19, .33))
+    p.insert_text((48, 52), "NORTHWIND STUDIO", fontsize=22, fontname="hebo", color=(1, 1, 1))
+    p.insert_text((48, 72), "Invoice #2026-118", fontsize=11, fontname="helv", color=(.82, .86, .94))
+    p.insert_text((48, 130), "Billed to: Acme Robotics Ltd.", fontsize=13, fontname="helv")
+    p.insert_text((48, 150), "42 Harbour Road, Oakland CA 94607", fontsize=11, fontname="tiro", color=(.7, 0, 0))
+    p.insert_text((48, 190), "客户：上海星河科技有限公司", fontsize=14, fontname="china-s")
+    rows = [("Product design sprint", "3,200.00"), ("Prototype build - iOS", "2,800.00"),
+            ("User testing sessions", "1,080.00"), ("Design QA and handoff", "400.00")]
+    h, hb = pymupdf.Font("helv"), pymupdf.Font("hebo")
+    for k, (a, amt) in enumerate(rows):
+        y = 240 + k * 24
+        p.insert_text((48, y), a, fontsize=11, fontname="helv")
+        p.insert_text((547 - h.text_length(amt, 11), y), amt, fontsize=11, fontname="helv")
+    p.draw_line((48, 340), (547, 340), color=(.75, .75, .78))
+    tw = pymupdf.TextWriter(p.rect)
+    tw.append((48, 366), "Total due: ", font=h, fontsize=13)
+    tw.append(tw.last_point, "USD 7,480.00", font=hb, fontsize=13)
+    tw.write_text(p)
+    p.insert_text((48, 420), "Acme Robotics will pay within 30 days.", fontsize=10, fontname="helv", color=(.4, .4, .45))
+    d.save(SRC)
+
+
+def preview_page(pno, changes_json, font_path, fit):
+    """只把这一页的修改真正做一遍并渲染，页面上看到的就是导出的样子。"""
+    doc = pymupdf.open(SRC)
+    changes = [c for c in json.loads(changes_json) if c["p"] == pno]
+    edits = _line_edits(doc, changes)
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        pe.apply_edits(doc, edits, pe.FontPicker(doc, font_path or None, True), bool(fit))
+    doc[pno].get_pixmap(matrix=pymupdf.Matrix(ZOOM, ZOOM), alpha=False).save("/tmp/pv.png")
+    return buf.getvalue()

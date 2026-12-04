@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF 工具箱</title>
+<meta name="description" content="在浏览器里编辑 PDF 文字、合并、拆分、整理页面、压缩、加水印和页码、图片与 PDF 互转、加密解密。文件不上传。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Sans+SC:wght@400;700&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, exact, a working tool
+   IDEA: a proofreader's desk — paper pages on grey felt, every change marked in proof red
+   PICTURE: the PDF pages themselves; each tool works on real page thumbnails
+   COLOUR and TYPE: desk grey, paper white, proof red; IBM Plex Sans + Noto Sans SC
+   LAYOUT: tool tabs under the title; editor = pages + side log; other tools = one calm column */
+:root{color-scheme:light dark;--bg:light-dark(#e4e1da,#1b1c1f);--card:light-dark(#fbfaf7,#26282c);--ink:light-dark(#17181b,#ecebe7);--mute:light-dark(#5c5e65,#a4a5ab);--line:light-dark(#cbc7be,#3b3d43);--red:light-dark(#c42f29,#ff6d61);--redbg:light-dark(#fbe9e7,#3a2321)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.btn,.grp button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;text-decoration:none}
+.btn:focus-visible,.grp button:focus-visible,input:focus-visible,select:focus-visible,label.btn:focus-within,a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+button:disabled,.btn.off{opacity:.45;cursor:default;pointer-events:none}
+.small{font-size:13px;color:var(--mute);margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6}
+.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:12px max(3vw,16px) 6px}
+.brand h1{margin:0;font-size:22px;line-height:1.1}
+.brand p{margin:0;color:var(--mute);font-size:14px}
+.tabs{display:flex;gap:2px;overflow-x:auto;padding:0 max(3vw,16px);scrollbar-width:thin}
+.tabs a{flex:none;padding:10px 12px 11px;color:var(--mute);text-decoration:none;font-size:15px;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--red);font-weight:600}
+#eng{display:flex;align-items:center;gap:12px;padding:8px max(3vw,16px);font-size:14px;background:var(--redbg);border-bottom:1px solid var(--line)}
+#eng .bar{flex:1;max-width:320px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--red) 18%,transparent);overflow:hidden}
+#eng .bar i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+#eng.err{color:var(--red)}
+@media(max-width:600px){.top{position:static}}
+</style>
+<header class="top">
+  <div class="brand"><h1>PDF 工具箱</h1><p>全部在你的浏览器里完成，文件不会上传</p></div>
+  <nav class="tabs" aria-label="工具">
+    <a href="#edit">编辑文字</a><a href="#merge">合并</a><a href="#split">拆分</a><a href="#organize">整理页面</a><a href="#compress">压缩</a><a href="#watermark">水印</a><a href="#numbers">页码</a><a href="#img2pdf">图片转 PDF</a><a href="#pdf2img">PDF 转图片</a><a href="#protect">加密</a><a href="#unlock">解除密码</a><a href="#text">提取文字</a>
+  </nav>
+</header>
+<div id="eng" role="status"><span id="engtxt">正在准备 PDF 引擎…</span><span class="bar"><i id="engbar"></i></span><span id="engsub" class="small"></span></div>
+
+<style>
+.ebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(3vw,16px);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--card) 60%,var(--bg))}
+.ebar .fn{margin-inline-end:auto;color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40ch}
+.grp{display:inline-flex;align-items:center;gap:4px}
+.grp button{padding:0;width:44px;font-size:20px}
+#zoom{min-width:52px;text-align:center;font-size:14px;color:var(--mute)}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:start;min-height:calc(100vh - 160px)}
+#pages{padding:28px 16px 64px;display:flex;flex-direction:column;align-items:center;gap:32px;overflow-x:auto}
+.pg{position:relative;flex:none;max-width:100%;scroll-margin-top:140px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.18),0 10px 30px -12px rgba(0,0,0,.35)}
+.pg img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.lay{position:absolute;inset:0}
+.pno{position:absolute;left:0;top:-24px;font-size:13px;color:var(--mute)}
+.t{position:absolute;scroll-margin-top:160px;white-space:pre;color:transparent;cursor:text;border-radius:2px;overflow:visible}
+.t:hover{outline:1px solid color-mix(in srgb,var(--red) 55%,transparent);background:color-mix(in srgb,var(--red) 7%,transparent)}
+.t.mod{outline:1px dashed var(--red);outline-offset:1px}
+.t.ed{outline:2px solid var(--red);outline-offset:1px;z-index:2;caret-color:var(--red)}
+.t.flash{animation:fl 1.2s ease 2}
+@keyframes fl{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--red) 35%,transparent)}}
+.hidemarks .t.mod:not(.ed){outline:none}
+.drop{margin:6vh auto;max-width:580px;width:100%;padding:40px 28px;border:2px dashed var(--line);border-radius:14px;text-align:center;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.drop.over,.pick.over{border-color:var(--red);background:var(--redbg)}
+.drop svg{width:110px;height:auto;display:block;margin:0 auto 14px}
+.drop h2{margin:0 0 6px;font-size:22px}
+.drop>p{margin:0 0 20px;color:var(--mute)}
+.loaded .drop{display:none}
+aside{position:sticky;top:130px;max-height:calc(100vh - 130px);overflow:auto;padding:20px;border-left:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:22px}
+aside h3{margin:0 0 8px;font-size:16px}
+.fld{display:flex;flex-direction:column;gap:8px}
+input[type=text],input[type=password],input[type=number],select{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+#status{font-size:14px;padding:10px 12px;border-radius:8px;background:var(--bg);margin:0;white-space:pre-line}
+#log{list-style:none;margin:0;padding:0}
+#log li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+#log .p{color:var(--mute);font-size:13px;grid-row:span 2}
+#log s{color:var(--mute);overflow-wrap:anywhere}
+#log b{font-weight:600;color:var(--red);overflow-wrap:anywhere;grid-column:2}
+#log .acts{grid-row:1/span 2;grid-column:3;display:flex;gap:4px}
+#log .acts button{min-height:36px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:transparent;cursor:pointer;font-size:13px}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;min-height:32px}
+.chk input{width:18px;height:18px;accent-color:var(--red)}
+@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none;border-left:0;border-top:1px solid var(--line)}}
+</style>
+<main>
+<section class="view" id="v-edit" data-view="edit">
+  <div class="ebar">
+    <span class="fn" id="fname">点击任意一行文字直接改，导出时原文从文件里真正删除</span>
+    <label class="btn">打开 PDF<input type="file" id="file" accept="application/pdf,.pdf" hidden></label>
+    <button id="demo" class="btn">用示例试试</button>
+    <span class="grp"><button id="zo" aria-label="缩小" disabled>−</button><span id="zoom">100%</span><button id="zi" aria-label="放大" disabled>+</button></span>
+    <button id="undo" class="btn" disabled>撤销</button>
+    <button id="export" class="btn primary" disabled>导出新 PDF</button>
+  </div>
+  <div class="work">
+  <div id="pages">
+    <div class="drop" id="drop">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="22" y="10" width="68" height="92" rx="4" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><g stroke="var(--line)" stroke-width="4" stroke-linecap="round"><path d="M34 32h40M34 46h44M34 60h28M34 88h36"/></g><rect x="30" y="68" width="52" height="12" rx="2" fill="var(--redbg)" stroke="var(--red)" stroke-width="2" stroke-dasharray="4 3"/><path d="M84 58l22-22 8 8-22 22-11 3z" fill="var(--red)"/></svg>
+      <h2>把 PDF 拖到这里</h2>
+      <p>点击页面上的任意一行文字直接改。每次修改后页面按导出结果重新绘制，看到的就是导出的样子。</p>
+      <label class="btn primary">选择 PDF 文件<input type="file" id="file2" accept="application/pdf,.pdf" hidden></label>
+    </div>
+  </div>
+  <aside>
+    <p id="status" role="status">打开一个 PDF，或点「用示例试试」</p>
+    <div>
+      <h3>修改记录 · <span id="count">还没有修改</span></h3>
+      <ul id="log"></ul>
+      <label class="chk"><input type="checkbox" id="marks" checked> 在页面上标出已改的地方</label>
+      <label class="chk"><input type="checkbox" id="fit" checked> 新文字会撞到后面的字时自动缩小</label>
+    </div>
+    <div class="fld">
+      <h3>查找并替换</h3>
+      <input type="text" id="find" placeholder="查找" autocomplete="off">
+      <input type="text" id="rep" placeholder="替换为" autocomplete="off">
+      <button class="btn" id="repl" disabled>全部替换</button>
+      <p class="small">按行查找，同一行里粗细不同的文字也能一起换，改完各自保留原来的样式。</p>
+    </div>
+    <div class="fld">
+      <h3>字体（可选）</h3>
+      <label class="btn">上传 TTF / OTF 字体<input type="file" id="fontf" accept=".ttf,.otf" hidden></label>
+      <p class="small" id="fontinfo">字体选择顺序：PDF 里原来的字体（包含所需的字时）→ 你上传的字体 → 最接近的标准字体 / 内置中文字体。</p>
+    </div>
+    <p class="small">竖排、旋转文字和扫描件里的字不能改。</p>
+  </aside>
+  </div>
+</section>
+
+<style>
+.tool{max-width:900px;margin:0 auto;padding:28px max(3vw,16px) 72px}
+.tool h2{margin:0 0 4px;font-size:30px;line-height:1.1}
+.tool .lead{margin:0 0 22px;color:var(--mute);max-width:62ch}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:22px;border:2px dashed var(--line);border-radius:12px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.pick p{margin:0;color:var(--mute);flex:1 1 220px}
+.files{list-style:none;margin:16px 0 0;padding:0}
+.files li{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:6px}
+.files .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files .meta{color:var(--mute);font-size:13px;white-space:nowrap}
+.files .warn{color:var(--red);font-size:13px}
+.files img{width:44px;height:44px;object-fit:cover;border-radius:4px;flex:none;background:#fff}
+.ib{min-width:36px;min-height:36px;border:1px solid var(--line);border-radius:6px;background:transparent;cursor:pointer;font-size:15px;line-height:1}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin:22px 0}
+.opts label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}
+.opts .chk{flex-direction:row;color:var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:8px;grid-column:1/-1}
+.seg label{flex-direction:row;align-items:center;gap:8px;padding:0 14px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+.seg label:has(input:checked){border-color:var(--red);background:var(--redbg)}
+.seg input{accent-color:var(--red)}
+input[type=color]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px}
+input[type=range]{accent-color:var(--red);min-height:32px}
+.run{min-width:180px}
+.out{margin-top:22px}
+.out:empty{display:none}
+.res{padding:18px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.res .note{margin:0 0 12px;font-weight:600}
+.res .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 0;border-top:1px solid var(--line)}
+.res .row span{flex:1 1 200px;overflow-wrap:anywhere}
+.res .row em{font-style:normal;color:var(--mute);font-size:13px;white-space:nowrap}
+.res .err{color:var(--red);margin:0;font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;cursor:grab}
+.card.drag{opacity:.4}.card.tgt{outline:2px dashed var(--red)}
+.card .th{aspect-ratio:3/4;display:grid;place-items:center;background:#fff;border-radius:4px;overflow:hidden}
+.card .th img{max-width:100%;max-height:100%;transition:transform .2s;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.card .cap{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute)}
+.card .acts{display:flex;gap:4px}.card .acts .ib{flex:1;min-width:0;padding:0}
+.card.del{opacity:.35}.card.del .th{outline:2px solid var(--red)}
+</style>
+
+<section class="view tool" data-view="merge" hidden>
+  <h2>合并 PDF</h2><p class="lead">把几个 PDF 按顺序合成一个。用 ↑ ↓ 调整顺序。</p>
+  <div class="pick" data-accept="pdf" data-multi><p>拖入多个 PDF，或</p><label class="btn">选择文件<input type="file" accept=".pdf,application/pdf" multiple hidden></label></div>
+  <ul class="files"></ul>
+  <div class="opts"></div>
+  <button class="btn primary run" disabled>合并</button><div class="out"></div>
+</section>
+
+<section class="view tool" data-view="split" hidden>
+  <h2>拆分 PDF</h2><p class="lead">把一个 PDF 拆成多个文件。多个结果会同时打成一个 zip。</p>
+  <div class="pick" data-accept="pdf"><p>拖入一个 PDF，或</p><label class="btn">选择文件<input type="file" accept=".pdf,application/pdf" hidden></label></div>
+  <ul class="files"></ul>
+  <div class="opts">
+    <div class="seg"><label><input type="radio" name="smode" value="ranges" checked> 按页码范围</label><label><input type="radio" name="smode" value="every"> 每 N 页一个文件</label><label><input type="radio" name="smode" value="each"> 每页一个文件</label></div>
+    <label id="sv-ranges">页码范围（每组一个文件）<input type="text" id="s-ranges" placeholder="例如 1-3, 4-6, 7-" autocomplete="off"></label>
+    <label id="sv-every" hidden>每个文件几页<input type="number" id="s-every" value="2" min="1"></label>
+  </div>
+  <button class="btn primary run" disabled>拆分</button><div class="out"></div>
+</section>
+
+<section class="view tool" data-view="organize" hidden>
+  <h2>整理页面</h2><p class="lead">拖动缩略图调整顺序，旋转或删除页面。也可以用 ← → 按钮移动。</p>
+  <div class="pick" data-accept="pdf"><p>拖入一个 PDF，或</p><label class="btn">选择文件<input type="file" accept=".pdf,application/pdf" hidden></label></div>
+  <ul class="files"></ul>
+  <div class="grid" id="org-grid"></div>
+  <div class="opts"><p class="small" id="org-sum"></p></div>
+  <button class="btn primary run" disabled>保存新顺序</button><div class="out"></div>
+</section>
+
+<section class="view tool" data-view="compress" hidden>
+  <h2>压缩 PDF</h2><p class="lead">去掉冗余数据，必要时降低图片分辨率。文字和矢量图形不受影响。</p>
+  <div class="pick" data-accept="pdf"><p>拖入一个 PDF，或</p><label class="btn">选择文件<input type="file" accept=".pdf,application/pdf" hidden></label></div>
+  <ul class="files"></ul>
+  <div class="opts"><div class="seg">
+    <label><input type="radio" name="clevel" value="light"> 轻度：图片不变</label>
+    <label><input type="radio" name="clevel" value="medium" checked> 标准：图片 150 dpi</label>
+    <label><input type="radio" name="clevel" value="strong"> 强力：图片 96 dpi</label>
+  </div></div>
+  <button class="btn primary run" disabled>压缩</button><div class="out"></div>
+</section>
+
+<section class="view tool" data-view="watermark" hidden>
+  <h2>加水印</h2><p class="lead">在页面上叠一层半透明文字，支持中文。</p>
+  <div class="pick" data-accept="pdf"><p>拖入一个 PDF，或</p><label class="btn">选择文件<input type="file" accept=".pdf,application/pdf" hidden></label></div>
+  <ul class="files"></ul>
+  <div class="opts">
+    <label style="grid-column:1/-1">水印文字<input type="text" id="w-text" value="仅供内部使用"></label>
+    <label>字号<input type="number" id="w-size" value="56" min="8" max="300"></label>
+    <label>角度（度）<input type="number" id="w-angle" value="45" min="-180" max="180"></label>
+    <label>不透明度 <span id="w-opv">20%</span><input type="range" id="w-op" min="5" max="100" value="20"></label>
+    <label>颜色<input type="color" id="w-color" value="#c42f29"></label>
+    <label>页码（留空为全部）<input type="text" id="w-pages" placeholder="例如 1-3, 5"></label>
+    <label class="chk"><input type="checkbox" id="w-tile"> 平铺满整页</label>
+  </div>
+  <button class="btn primary run" disabled>加水印</button><div class="out"></div>
+</section>
+
+<section class="view tool" data-view="numbers" hidden>
+  <h2>加页码</h2><p class="lead">在每页的页眉或页脚加上页码。<code>{n}</code> 是当前页，<code>{total}</code> 是总页数。</p>
+  <div class="pick" data-accept="pdf"><p>拖入一个 PDF，或</p><label class="btn">选择文件<input type="file" accept=".pdf,application/pdf" hidden></label></div>
+  <ul class="files"></ul>
+  <div class="opts">
+    <label>格式<select id="n-fmt"><option value="{n}">1</option><option value="{n} / {total}" selected>1 / 10</option><option value="第 {n} 页">第 1 页</option><option value="第 {n} 页 / 共 {total} 页">第 1 页 / 共 10 页</option><option value="Page {n} of {total}">Page 1 of 10</option></select></label>
+    <label>位置<select id="n-pos"><option value="bottom-center" selected>底部居中</option><option value="bottom-right">底部右侧</option><option value="bottom-left">底部左侧</option><option value="top-center">顶部居中</option><option value="top-right">顶部右侧</option><option value="top-left">顶部左侧</option></select></label>
+    <label>字号<input type="number" id="n-size" value="10" min="6" max="40"></label>
+    <label>起始页码<input type="number" id="n-start" value="1" min="0"></label>
+    <label>离页边距离（pt）<input type="number" id="n-margin" value="28" min="6" max="120"></label>
+    <label class="chk"><input type="checkbox" id="n-skip"> 封面不加页码</label>
+  </div>
+  <button class="btn primary run" disabled>加页码</button><div class="out"></div>
+</section>
+
+<section class="view tool" data-view="img2pdf" hidden>
+  <h2>图片转 PDF</h2><p class="lead">每张图片一页，按列表顺序排列。支持 JPG、PNG、GIF、BMP、TIFF。</p>
+  <div class="pick" data-accept="img" data-multi><p>拖入图片，或</p><label class="btn">选择图片<input type="file" accept=".jpg,.jpeg,.png,.gif,.bmp,.tif,.tiff,image/*" multiple hidden></label></div>
+  <ul class="files"></ul>
+  <div class="opts">
+    <label>页面大小<select id="i-paper"><option value="fit">和图片一样大</option><option value="a4" selected>A4</option><option value="letter">Letter</option></select></label>
+    <label>页边距（pt）<input type="number" id="i-margin" value="24" min="0" max="144"></label>
+  </div>
+  <button class="btn primary run" disabled>生成 PDF</button><div class="out"></div>
+</section>
+
+<section class="view tool" data-view="pdf2img" hidden>
+  <h2>PDF 转图片</h2><p class="lead">把页面导出成图片，多张时打包成 zip。</p>
+  <div class="pick" data-accept="pdf"><p>拖入一个 PDF，或</p><label class="btn">选择文件<input type="file" accept=".pdf,application/pdf" hidden></label></div>
+  <ul class="files"></ul>
+  <div class="opts">
+    <label>格式<select id="p-fmt"><option value="png">PNG（清晰）</option><option value="jpg">JPG（更小）</option></select></label>
+    <label>清晰度<select id="p-dpi"><option value="96">96 dpi（屏幕）</option><option value="150" selected>150 dpi</option><option value="300">300 dpi（打印）</option></select></label>
+    <label>页码（留空为全部）<input type="text" id="p-pages" placeholder="例如 1-3, 5"></label>
+  </div>
+  <button class="btn primary run" disabled>导出图片</button><div class="out"></div>
+</section>
+
+<section class="view tool" data-view="protect" hidden>
+  <h2>加密 PDF</h2><p class="lead">用 AES-256 加密。设置打开密码后，没有密码就打不开。</p>
+  <div class="pick" data-accept="pdf"><p>拖入一个 PDF，或</p><label class="btn">选择文件<input type="file" accept=".pdf,application/pdf" hidden></label></div>
+  <ul class="files"></ul>
+  <div class="opts">
+    <label>打开密码<input type="password" id="k-user" autocomplete="new-password"></label>
+    <label>权限密码（可选，用来改权限）<input type="password" id="k-owner" autocomplete="new-password"></label>
+    <label class="chk"><input type="checkbox" id="k-print" checked> 允许打印</label>
+    <label class="chk"><input type="checkbox" id="k-copy"> 允许复制文字</label>
+  </div>
+  <button class="btn primary run" disabled>加密</button><div class="out"></div>
+</section>
+
+<section class="view tool" data-view="unlock" hidden>
+  <h2>解除密码</h2><p class="lead">输入正确的密码，得到一份没有密码的副本。只用于你有权打开的文件。</p>
+  <div class="pick" data-accept="pdf"><p>拖入一个 PDF，或</p><label class="btn">选择文件<input type="file" accept=".pdf,application/pdf" hidden></label></div>
+  <ul class="files"></ul>
+  <div class="opts"><label>密码<input type="password" id="u-pw" autocomplete="off"></label></div>
+  <button class="btn primary run" disabled>解除密码</button><div class="out"></div>
+</section>
+
+<section class="view tool" data-view="text" hidden>
+  <h2>提取文字</h2><p class="lead">把 PDF 里的文字导出成 .txt。扫描件里的字是图片，提取不到。</p>
+  <div class="pick" data-accept="pdf"><p>拖入一个 PDF，或</p><label class="btn">选择文件<input type="file" accept=".pdf,application/pdf" hidden></label></div>
+  <ul class="files"></ul>
+  <div class="opts"><label>页码（留空为全部）<input type="text" id="x-pages" placeholder="例如 1-3, 5"></label></div>
+  <button class="btn primary run" disabled>提取</button><div class="out"></div>
+</section>
+</main>
+
+<style>
+footer{padding:28px max(3vw,16px) 40px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 18px}
+footer a{color:inherit}
+</style>
+<footer>
+  <span>文件只在你的浏览器里处理，不会上传到任何服务器。</span>
+  <span>PDF 引擎：<a href="https://github.com/pymupdf/PyMuPDF">PyMuPDF</a>（AGPL-3.0）运行于 <a href="https://pyodide.org">Pyodide</a></span>
+  <span id="srcl" hidden><a id="srca" href="#">本站源代码</a></span>
+</footer>
+
+<script src="py/pyodide.js"></script>
+<script>
+{
+// ---------- 部署设置 ----------
+const SOURCE_URL='https://github.com/edisonccccc/pdf-toolbox';  // 公开部署时填上你的代码仓库地址（AGPL 要求提供源代码）
+const ART=location.pathname.includes('/_f/');  // 在 Claude 的 artifact 里运行
+const WHL='pymupdf-1.26.0-cp312-abi3-pyodide_2024_0_wasm32.whl';
+const WHL_URL=ART?'/_blob/d003d41f73f5036199f1b379f7f10fe3':'engine/'+WHL;
+const STDLIB_URL=ART?'/_blob/59efe4c8f6a3389dc8213ea64aec1e8f':new URL('py/python_stdlib.zip',document.baseURI).href;
+if(SOURCE_URL){document.getElementById('srca').href=SOURCE_URL;document.getElementById('srcl').hidden=false}
+
+const $=s=>document.querySelector(s);
+const tick=()=>new Promise(r=>setTimeout(r,30));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mb=n=>n>=1048576?(n/1048576).toFixed(n>=10485760?0:1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const base=n=>n.replace(/\.[^.]+$/,'');
+function pyErr(e){const m=String(e&&e.message||e);const last=m.trim().split('\n').pop();return last.replace(/^\w+Error:\s*/,'')}
+let py=null,W=null,TL=null,dl=null;
+const getDl=async()=>{if(dl!==null)return dl;try{dl=await window.claude?.use?.('downloads')||false}catch{dl=false}return dl};
+getDl();
+
+// 保存文件：在 Claude 里用 downloads，在普通网站上用 <a download>
+async function saveFile(name,bytes){
+  const d=await getDl();
+  if(d){await d.save({filename:name,data:new Blob([bytes])});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes]));a.download=name;
+  document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);
+}
+const saveMsg=er=>er&&er.code==='declined'?'已取消保存':er&&er.code==='host_unavailable'?'这个应用不能保存文件，请在电脑浏览器里打开':'保存失败：'+(er&&er.message||er);
+
+// ---------- 引擎 ----------
+const engTxt=$('#engtxt'),engBar=$('#engbar'),engSub=$('#engsub');
+const engine=(async()=>{
+  if(!window.loadPyodide)throw new Error('Python 运行环境没有加载成功');
+  engTxt.textContent='正在准备 PDF 引擎：Python 运行环境（约 13 MB）';engBar.style.width='8%';
+  const t0=Date.now(),tm=setInterval(()=>{engSub.textContent=Math.round((Date.now()-t0)/1000)+' 秒'},500);
+  try{
+    py=await Promise.race([loadPyodide({indexURL:new URL('py/',document.baseURI).href,stdLibURL:STDLIB_URL}),
+      new Promise((_,no)=>setTimeout(()=>no(new Error('Python 运行环境加载超时')),120000))]);
+  }finally{clearInterval(tm)}
+  engTxt.textContent='正在准备 PDF 引擎：PyMuPDF（约 17 MB）';engBar.style.width='40%';
+  const res=await fetch(WHL_URL);if(!res.ok)throw new Error('PDF 引擎下载失败（'+res.status+'）');
+  const total=+res.headers.get('Content-Length')||17216122,rd=res.body.getReader(),parts=[];let got=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;engSub.textContent=`${(got/1048576).toFixed(1)} / ${(total/1048576).toFixed(1)} MB`;engBar.style.width=(40+50*Math.min(1,got/total))+'%'}
+  const whl=new Uint8Array(got);let o=0;for(const c of parts){whl.set(c,o);o+=c.length}
+  engTxt.textContent='正在安装…';engSub.textContent='';await tick();
+  if(!py._api||!py._api.install)throw new Error('Python 运行环境版本不匹配');
+  await py._api.install(whl,WHL,undefined,'pyodide.loadPackage','pdf-tools');
+  const names=['pdf_edit','webapp','tools'];
+  const src=await Promise.all(names.map(async f=>{const r=await fetch(f+'.txt');if(!r.ok)throw new Error('缺少 '+f+'.txt');return r.text()}));
+  names.forEach((n,i)=>py.FS.writeFile(`/home/pyodide/${n}.py`,src[i]));
+  py.FS.mkdirTree('/tmp/u');
+  py.runPython("import sys; sys.path.insert(0,'/home/pyodide')");
+  W=py.pyimport('webapp');TL=py.pyimport('tools');
+  engBar.style.width='100%';$('#eng').hidden=true;
+  document.querySelectorAll('.tool .files').forEach(ul=>ul.closest('.tool').dispatchEvent(new Event('engine-ready')));
+})();
+engine.catch(e=>{$('#eng').classList.add('err');engTxt.textContent='PDF 引擎加载失败：'+(e&&e.message||e)+'。请检查网络后刷新页面。';engSub.textContent=''});
+async function ready(msg){if(W)return true;if(msg)msg('等 PDF 引擎加载完就开始…');try{await engine;return true}catch{return false}}
+
+// ---------- 页面切换 ----------
+const VIEWS=[...document.querySelectorAll('.view')].map(v=>v.dataset.view);
+function route(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'edit';
+  document.querySelectorAll('.view').forEach(s=>s.hidden=s.dataset.view!==v);
+  document.querySelectorAll('.tabs a').forEach(a=>{const on=a.getAttribute('href')==='#'+v;a.toggleAttribute('aria-current',on);if(on)a.setAttribute('aria-current','page');if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})});
+  document.title=(v==='edit'?'':document.querySelector(`.tabs a[href="#${v}"]`).textContent+' · ')+'PDF 工具箱';
+}
+addEventListener('hashchange',route);route();
+const curView=()=>document.querySelector('.view:not([hidden])');
+
+// ====================================================================
+// 编辑文字
+// ====================================================================
+const S={name:'',pages:[],items:new Map(),edits:new Map(),hist:[],zoom:1,fontPath:'',dirty:new Set(),busy:false};
+const pagesEl=$('#pages');
+const FAM={sans:'"IBM Plex Sans","Noto Sans SC",Arial,sans-serif',serif:'"Times New Roman","Noto Serif SC",serif',mono:'"Courier New","Noto Sans SC",monospace'};
+const rgb=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
+const setStatus=t=>{$('#status').textContent=t};
+
+async function openLoaded(name){
+  try{S.busy=true;setStatus('正在读取…');await tick();S.pages=JSON.parse(W.open_pdf())}
+  catch(e){setStatus('无法打开：'+pyErr(e));S.busy=false;return}
+  Object.assign(S,{name,hist:[],dirty:new Set()});S.edits.clear();
+  $('#fname').textContent=name;document.body.classList.add('loaded');
+  for(const id of ['#zo','#zi','#export','#repl'])$(id).disabled=false;
+  const avail=pagesEl.clientWidth-40;S.zoom=Math.min(1.5,Math.max(.4,avail/S.pages[0][0]));
+  await renderAll();S.busy=false;renderLog();
+}
+async function openFile(f){
+  if(!f)return;
+  if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){setStatus('请选择 PDF 文件');return}
+  if(S.busy)return;
+  const bytes=new Uint8Array(await f.arrayBuffer());
+  if(!await ready(setStatus))return;
+  py.FS.writeFile('/tmp/in.pdf',bytes);openLoaded(f.name);
+}
+async function renderAll(){
+  pagesEl.querySelectorAll('.pg').forEach(n=>{URL.revokeObjectURL(n.querySelector('img').src);n.remove()});S.items.clear();
+  setZoom(S.zoom);
+  const N=S.pages.length;
+  for(let n=0;n<N;n++){
+    setStatus(`正在渲染第 ${n+1} / ${N} 页…`);await tick();
+    const lines=JSON.parse(W.render(n,'/tmp/p.png'));
+    const [pw,ph]=S.pages[n];
+    const wrap=document.createElement('div');wrap.className='pg';wrap.style.width=`calc(var(--z) * ${pw}px)`;wrap.style.aspectRatio=`${pw} / ${ph}`;
+    const img=document.createElement('img');img.alt=`第 ${n+1} 页`;img.src=URL.createObjectURL(new Blob([py.FS.readFile('/tmp/p.png')],{type:'image/png'}));
+    const lay=document.createElement('div');lay.className='lay';
+    const no=document.createElement('span');no.className='pno';no.textContent=`第 ${n+1} 页`;
+    wrap.append(img,lay,no);pagesEl.append(wrap);
+    new ResizeObserver(()=>wrap.style.setProperty('--k',wrap.clientWidth/pw)).observe(wrap);
+    for(const l of lines){
+      const id=n+':'+l.i,[x0,y0,x1,y1]=l.box,h=y1-y0;
+      const it={id,n,i:l.i,str:l.text,size:l.size,color:l.color,bg:l.bg,fam:l.fam,bold:l.bold,italic:l.italic,el:null};
+      const el=document.createElement('span');el.className='t';el.dataset.id=id;el.spellcheck=false;
+      Object.assign(el.style,{left:x0/pw*100+'%',top:y0/ph*100+'%',height:h/ph*100+'%',minWidth:(x1-x0)/pw*100+'%',
+        fontSize:`calc(var(--k) * ${l.size}px)`,lineHeight:`calc(var(--k) * ${h}px)`,fontFamily:FAM[l.fam],fontWeight:l.bold?700:400,fontStyle:l.italic?'italic':'normal'});
+      it.w=(x1-x0)/pw*100;lay.append(el);it.el=el;S.items.set(id,it);paint(it);
+    }
+  }
+  setStatus(`共 ${N} 页 · 点击任意一行文字即可修改，Enter 确认，Esc 取消`);
+}
+function setZoom(z){S.zoom=z;pagesEl.style.setProperty('--z',z);$('#zoom').textContent=Math.round(z*100)+'%'}
+function paint(it){
+  const e=it.el,v=S.edits.get(it.id);
+  e.textContent=v===undefined?it.str:v;e.style.color='';e.style.background='';e.style.width=it.w+'%';
+  e.classList.toggle('mod',v!==undefined);
+}
+function setEdit(id,v,batch){
+  const it=S.items.get(id),prev=S.edits.get(id),next=v===it.str?undefined:v;
+  if(prev===next)return;
+  batch.push([id,prev]);S.dirty.add(it.n);
+  if(next===undefined)S.edits.delete(id);else S.edits.set(id,next);
+}
+let rq=0;
+function changed(){renderLog();clearTimeout(rq);rq=setTimeout(refresh,120)}
+const allChanges=()=>[...S.edits].map(([id,v])=>{const it=S.items.get(id);return{p:it.n,i:it.i,new:v}});
+function markAll(){for(const id of S.edits.keys())S.dirty.add(S.items.get(id).n);changed()}
+async function refresh(){
+  const pages=[...S.dirty];S.dirty.clear();if(!pages.length||!W)return;
+  const changes=JSON.stringify(allChanges());
+  for(const n of pages){
+    const img=pagesEl.querySelectorAll('.pg')[n]?.querySelector('img');if(!img)continue;
+    img.dataset.orig=img.dataset.orig||img.src;
+    if(![...S.edits.keys()].some(id=>S.items.get(id).n===n)){if(img.src!==img.dataset.orig){URL.revokeObjectURL(img.src);img.src=img.dataset.orig}continue}
+    setStatus(`正在更新第 ${n+1} 页…`);await tick();
+    try{
+      const log=W.preview_page(n,changes,S.fontPath,$('#fit').checked),old=img.src;
+      img.src=URL.createObjectURL(new Blob([py.FS.readFile('/tmp/pv.png')],{type:'image/png'}));
+      if(old!==img.dataset.orig)URL.revokeObjectURL(old);
+      setStatus('页面显示的就是导出后的样子\n'+(log.trim().replace(/^\s+/gm,'')||'这一页已还原'));
+    }catch(e){setStatus('更新失败：'+pyErr(e))}
+  }
+}
+pagesEl.addEventListener('click',e=>{const el=e.target.closest('.t');if(el&&!el.isContentEditable)startEdit(S.items.get(el.dataset.id))});
+function startEdit(it){
+  const e=it.el;
+  e.classList.add('ed');e.style.color=rgb(it.color);e.style.background=rgb(it.bg);e.style.width='';
+  try{e.contentEditable='plaintext-only'}catch{}
+  if(e.contentEditable!=='plaintext-only'){e.contentEditable='true';e.onpaste=ev=>{ev.preventDefault();document.execCommand('insertText',false,ev.clipboardData.getData('text/plain').replace(/\s*\n\s*/g,' '))}}
+  e.focus();const r=document.createRange();r.selectNodeContents(e);const s=getSelection();s.removeAllRanges();s.addRange(r);
+  const done=keep=>{
+    e.removeEventListener('blur',onBlur);e.removeEventListener('keydown',onKey);
+    e.contentEditable='false';e.classList.remove('ed');
+    if(keep){const batch=[];setEdit(it.id,e.textContent.replace(/\n/g,' '),batch);if(batch.length){S.hist.push(batch);paint(it);changed();return}}
+    paint(it);
+  };
+  const onBlur=()=>done(true);
+  const onKey=k=>{if(k.key==='Enter'){k.preventDefault();e.blur()}else if(k.key==='Escape'){k.preventDefault();done(false);e.blur()}};
+  e.addEventListener('blur',onBlur);e.addEventListener('keydown',onKey);
+}
+function renderLog(){
+  const list=$('#log');list.textContent='';
+  const ids=[...S.edits.keys()].sort((a,b)=>{const A=S.items.get(a),B=S.items.get(b);return A.n-B.n||A.i-B.i});
+  $('#count').textContent=ids.length?`${ids.length} 处`:'还没有修改';
+  $('#undo').disabled=!S.hist.length;
+  for(const id of ids){
+    const it=S.items.get(id),v=S.edits.get(id),li=document.createElement('li');
+    const p=document.createElement('span');p.className='p';p.textContent='p.'+(it.n+1);
+    const o=document.createElement('s');o.textContent=it.str;
+    const nw=document.createElement('b');nw.textContent=v.trim()?v:'（删除整行）';
+    const acts=document.createElement('span');acts.className='acts';
+    const go=document.createElement('button');go.textContent='定位';go.onclick=()=>{it.el.scrollIntoView({block:'center',behavior:'smooth'});it.el.classList.remove('flash');void it.el.offsetWidth;it.el.classList.add('flash')};
+    const rv=document.createElement('button');rv.textContent='还原';rv.onclick=()=>{const batch=[];setEdit(id,it.str,batch);if(batch.length)S.hist.push(batch);paint(it);changed()};
+    acts.append(go,rv);li.append(p,o,acts,nw);list.append(li);
+  }
+}
+function undo(){
+  const batch=S.hist.pop();if(!batch)return;
+  for(const [id,prev] of batch.reverse()){if(prev===undefined)S.edits.delete(id);else S.edits.set(id,prev);const it=S.items.get(id);if(it){paint(it);S.dirty.add(it.n)}}
+  changed();setStatus('已撤销');
+}
+$('#undo').onclick=undo;
+document.addEventListener('keydown',e=>{if(curView().dataset.view==='edit'&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey&&!document.activeElement?.isContentEditable&&!/INPUT|SELECT/.test(document.activeElement?.tagName)){e.preventDefault();undo()}});
+$('#repl').onclick=()=>{
+  const f=$('#find').value,r=$('#rep').value;if(!f)return;const batch=[];let hits=0;
+  for(const it of S.items.values()){const cur=S.edits.get(it.id)??it.str;if(cur.includes(f)){hits+=cur.split(f).length-1;setEdit(it.id,cur.split(f).join(r),batch);paint(it)}}
+  if(batch.length){S.hist.push(batch);changed()}
+  setStatus(hits?`替换了 ${hits} 处（${batch.length} 行）`:`没有找到「${f}」。如果它被拆在两行，请直接点选修改。`);
+};
+$('#fit').onchange=markAll;
+$('#marks').onchange=e=>document.body.classList.toggle('hidemarks',!e.target.checked);
+$('#zi').onclick=()=>setZoom(Math.min(4,S.zoom*1.2));
+$('#zo').onclick=()=>setZoom(Math.max(.3,S.zoom/1.2));
+$('#export').onclick=async()=>{
+  const btn=$('#export');btn.disabled=true;
+  try{
+    setStatus('正在生成新的 PDF…');await tick();
+    const r=JSON.parse(W.build(JSON.stringify(allChanges()),S.fontPath,$('#fit').checked));
+    const fn=base(S.name)+'-edited.pdf';
+    await saveFile(fn,py.FS.readFile('/tmp/out.pdf'));
+    setStatus(`已导出 ${fn}（${r.n} 处修改）`);
+  }catch(er){setStatus(er&&er.code?saveMsg(er):'导出失败：'+pyErr(er))}
+  finally{btn.disabled=false}
+};
+for(const id of ['#file','#file2'])$(id).onchange=e=>{openFile(e.target.files[0]);e.target.value=''};
+$('#fontf').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!await ready(setStatus))return;
+  const ext=/\.otf$/i.test(f.name)?'otf':'ttf',path='/tmp/userfont.'+ext;
+  py.FS.writeFile(path,new Uint8Array(await f.arrayBuffer()));
+  try{py.runPython(`import pymupdf; pymupdf.Font(fontfile='${path}')`)}catch{setStatus('这个字体文件读不了，换一个试试');return}
+  S.fontPath=path;$('#fontinfo').textContent=`已使用字体：${f.name}（原字体缺字时用它）。`;
+  setStatus('字体已加载');markAll();
+};
+$('#demo').onclick=async()=>{
+  if(S.busy)return;
+  if(!await ready(setStatus))return;
+  W.make_demo();await openLoaded('示例发票.pdf');
+  setStatus('示例已打开 · 试试把「Acme Robotics」替换成别的公司名');
+};
+
+// ====================================================================
+// 其他工具
+// ====================================================================
+let uid=0;
+const IMG_RE=/\.(jpe?g|png|gif|bmp|tiff?)$/i;
+const val=id=>$(id).value,num=(id,d)=>{const v=parseFloat($(id).value);return Number.isFinite(v)?v:d},chk=id=>$(id).checked;
+
+const TOOLS={
+  merge:{min:2,run:f=>TL.merge(JSON.stringify(f.map(x=>x.path)),base(f[0].name)+'-merged.pdf')},
+  split:{run:f=>{const m=document.querySelector('input[name=smode]:checked').value;return TL.split(f[0].path,m,m==='every'?val('#s-every'):val('#s-ranges'),base(f[0].name))}},
+  organize:{run:f=>{const ops=ORG.cards.filter(c=>!c.del).map(c=>[c.src,c.rot]);return TL.organize(f[0].path,JSON.stringify(ops),base(f[0].name)+'-organized.pdf')}},
+  compress:{run:f=>TL.compress(f[0].path,document.querySelector('input[name=clevel]:checked').value,base(f[0].name)+'-compressed.pdf')},
+  watermark:{run:f=>{if(!val('#w-text').trim())throw new Error('请填写水印文字');return TL.watermark(f[0].path,val('#w-text'),num('#w-size',56),num('#w-op',20)/100,num('#w-angle',45),val('#w-color'),val('#w-pages'),chk('#w-tile'),base(f[0].name)+'-watermarked.pdf')}},
+  numbers:{run:f=>TL.page_numbers(f[0].path,val('#n-fmt'),val('#n-pos'),num('#n-size',10),num('#n-start',1),num('#n-margin',28),chk('#n-skip'),'#333333',base(f[0].name)+'-numbered.pdf')},
+  img2pdf:{run:f=>TL.images_to_pdf(JSON.stringify(f.map(x=>x.path)),val('#i-paper'),num('#i-margin',24),base(f[0].name)+'.pdf')},
+  pdf2img:{run:f=>TL.pdf_to_images(f[0].path,val('#p-fmt'),num('#p-dpi',150),val('#p-pages'),base(f[0].name))},
+  protect:{run:f=>TL.protect(f[0].path,val('#k-user'),val('#k-owner'),chk('#k-print'),chk('#k-copy'),base(f[0].name)+'-protected.pdf')},
+  unlock:{allowLocked:true,run:f=>TL.unlock(f[0].path,val('#u-pw'),base(f[0].name)+'-unlocked.pdf')},
+  text:{run:f=>TL.extract_text(f[0].path,val('#x-pages'),base(f[0].name)+'.txt')},
+};
+const ST={};for(const k in TOOLS)ST[k]={files:[]};
+
+function toolEls(v){const s=document.querySelector(`.tool[data-view="${v}"]`);return{s,pick:s.querySelector('.pick'),ul:s.querySelector('.files'),run:s.querySelector('.run'),out:s.querySelector('.out')}}
+function msg(v,text,isErr){const {out}=toolEls(v);out.innerHTML=`<div class="res"><p class="note${isErr?' err':''}"></p></div>`;out.querySelector('.note').textContent=text}
+
+async function addFiles(v,list){
+  const {pick}=toolEls(v),multi=pick.hasAttribute('data-multi'),img=pick.dataset.accept==='img';
+  let files=[...list].filter(f=>img?IMG_RE.test(f.name):(/\.pdf$/i.test(f.name)||f.type==='application/pdf'));
+  if(!files.length){msg(v,img?'请选择图片文件（JPG、PNG、GIF、BMP、TIFF）':'请选择 PDF 文件',true);return}
+  if(!multi)files=files.slice(0,1);
+  if(!await ready(t=>msg(v,t)))return;
+  const st=ST[v];if(!multi)st.files=[];
+  for(const f of files){
+    const ext=(f.name.match(/\.[^.]+$/)||['.pdf'])[0].toLowerCase(),path=`/tmp/u/${++uid}${ext}`;
+    py.FS.writeFile(path,new Uint8Array(await f.arrayBuffer()));
+    const m={name:f.name,path,size:f.size};
+    if(img)m.url=URL.createObjectURL(f);
+    else{try{Object.assign(m,JSON.parse(TL.info(path)))}catch(e){m.bad=pyErr(e)}}
+    st.files.push(m);
+  }
+  toolEls(v).out.textContent='';
+  renderFiles(v);
+  if(v==='organize')loadOrganize();
+}
+function renderFiles(v){
+  const {ul,run}=toolEls(v),st=ST[v],T=TOOLS[v];ul.textContent='';
+  st.files.forEach((m,i)=>{
+    const li=document.createElement('li');
+    if(m.url){const im=document.createElement('img');im.src=m.url;im.alt='';li.append(im)}
+    const nm=document.createElement('span');nm.className='nm';nm.textContent=m.name;
+    const meta=document.createElement('span');meta.className='meta';meta.textContent=(m.pages?m.pages+' 页 · ':'')+mb(m.size);
+    li.append(nm,meta);
+    const warn=m.bad?'这个文件打不开：'+m.bad:(m.locked&&!T.allowLocked)?'有密码，请先用「解除密码」':'';
+    if(warn){const w=document.createElement('span');w.className='warn';w.textContent=warn;li.append(w)}
+    if(st.files.length>1){
+      const up=document.createElement('button');up.className='ib';up.textContent='↑';up.setAttribute('aria-label','上移');up.disabled=i===0;up.onclick=()=>{[st.files[i-1],st.files[i]]=[st.files[i],st.files[i-1]];renderFiles(v)};
+      const dn=document.createElement('button');dn.className='ib';dn.textContent='↓';dn.setAttribute('aria-label','下移');dn.disabled=i===st.files.length-1;dn.onclick=()=>{[st.files[i+1],st.files[i]]=[st.files[i],st.files[i+1]];renderFiles(v)};
+      li.append(up,dn);
+    }
+    const rm=document.createElement('button');rm.className='ib';rm.textContent='×';rm.setAttribute('aria-label','移除');
+    rm.onclick=()=>{if(m.url)URL.revokeObjectURL(m.url);st.files.splice(i,1);renderFiles(v);if(v==='organize')loadOrganize()};
+    li.append(rm);ul.append(li);
+  });
+  const ok=st.files.filter(m=>!m.bad&&(!m.locked||T.allowLocked));
+  run.disabled=ok.length<(T.min||1)||ok.length!==st.files.length;
+}
+
+async function runTool(v){
+  const {run,out}=toolEls(v),st=ST[v];
+  run.disabled=true;const label=run.textContent;run.textContent='处理中…';msg(v,'处理中…');await tick();
+  try{
+    const res=JSON.parse(TOOLS[v].run(st.files));
+    // 结果立刻读进内存：下一次运行会清空输出目录
+    const files=res.files.map(f=>({name:f.name,size:f.size,bytes:py.FS.readFile(f.path)}));
+    const zip=res.zip?{name:base(st.files[0].name)+'-'+v+'.zip',size:res.zip.size,bytes:py.FS.readFile(res.zip.path)}:null;
+    out.innerHTML='<div class="res"><p class="note"></p><div class="rows"></div><p class="small save"></p></div>';
+    out.querySelector('.note').textContent=res.note||'完成';
+    const rows=out.querySelector('.rows'),saveP=out.querySelector('.save');
+    const row=(f,primary,extra)=>{
+      const r=document.createElement('div');r.className='row';
+      const n=document.createElement('span');n.textContent=f.name;const s=document.createElement('em');s.textContent=mb(f.size);
+      const b=document.createElement('button');b.className='btn'+(primary?' primary':'');b.textContent=extra||'下载';
+      b.onclick=async()=>{try{await saveFile(f.name,f.bytes);saveP.textContent=''}catch(er){saveP.textContent=saveMsg(er)}};
+      r.append(n,s,b);
+      if(/\.pdf$/i.test(f.name)){const e=document.createElement('button');e.className='btn';e.textContent='在编辑器里打开';
+        e.onclick=async()=>{py.FS.writeFile('/tmp/in.pdf',f.bytes);location.hash='#edit';await openLoaded(f.name)};r.append(e)}
+      rows.append(r);
+    };
+    if(zip)row(zip,true,'全部下载（zip）');
+    const shown=files.slice(0,30);shown.forEach(f=>row(f,!zip&&files.length===1));
+    if(files.length>shown.length){const p=document.createElement('p');p.className='small';p.textContent=`另外 ${files.length-shown.length} 个文件在 zip 里`;rows.append(p)}
+  }catch(e){msg(v,pyErr(e),true)}
+  finally{run.textContent=label;renderFiles(v)}
+}
+
+for(const v in TOOLS){
+  const {s,pick,run}=toolEls(v),inp=pick.querySelector('input[type=file]');
+  inp.onchange=e=>{addFiles(v,e.target.files);e.target.value=''};
+  run.onclick=()=>runTool(v);
+  s.addEventListener('engine-ready',()=>renderFiles(v));
+}
+// 拖放：交给当前打开的工具
+document.addEventListener('dragover',e=>{e.preventDefault();(curView().querySelector('.pick')||$('#drop')).classList.add('over')});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))});
+document.addEventListener('drop',e=>{
+  if(e.target.closest&&e.target.closest('.card'))return;
+  e.preventDefault();document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));
+  const v=curView().dataset.view;
+  if(v==='edit')openFile(e.dataTransfer.files[0]);else addFiles(v,e.dataTransfer.files);
+});
+
+// 拆分选项
+document.querySelectorAll('input[name=smode]').forEach(r=>r.onchange=()=>{const m=document.querySelector('input[name=smode]:checked').value;$('#sv-ranges').hidden=m!=='ranges';$('#sv-every').hidden=m!=='every'});
+$('#w-op').oninput=e=>{$('#w-opv').textContent=e.target.value+'%'};
+
+// 整理页面：缩略图拖动排序、旋转、删除
+const ORG={cards:[],urls:[]};
+function loadOrganize(){
+  const grid=$('#org-grid');ORG.urls.forEach(u=>URL.revokeObjectURL(u));ORG.urls=[];ORG.cards=[];grid.textContent='';$('#org-sum').textContent='';
+  const m=ST.organize.files[0];if(!m||m.bad||m.locked)return;
+  const meta=JSON.parse(TL.thumbs(m.path,160));
+  meta.forEach((_,i)=>{const u=URL.createObjectURL(new Blob([py.FS.readFile(`/tmp/th/${i}.png`)],{type:'image/png'}));ORG.urls.push(u);ORG.cards.push({src:i,rot:0,del:false,url:u})});
+  drawOrganize();
+}
+let dragFrom=-1;
+function drawOrganize(){
+  const grid=$('#org-grid');grid.textContent='';
+  ORG.cards.forEach((c,i)=>{
+    const d=document.createElement('div');d.className='card'+(c.del?' del':'');d.draggable=true;
+    d.innerHTML=`<div class="th"><img alt="" src="${c.url}" style="transform:rotate(${c.rot}deg)${c.rot%180?' scale(.74)':''}"></div><div class="cap"><span>第 ${i+1} 位</span><span>原第 ${c.src+1} 页</span></div><div class="acts"><button class="ib" data-a="l" aria-label="前移">←</button><button class="ib" data-a="ccw" aria-label="逆时针旋转">↺</button><button class="ib" data-a="cw" aria-label="顺时针旋转">↻</button><button class="ib" data-a="del" aria-label="${c.del?'恢复':'删除'}">${c.del?'↩':'🗑'}</button><button class="ib" data-a="r" aria-label="后移">→</button></div>`;
+    d.querySelector('[data-a=l]').disabled=i===0;d.querySelector('[data-a=r]').disabled=i===ORG.cards.length-1;
+    d.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;
+      if(a==='l')[ORG.cards[i-1],ORG.cards[i]]=[ORG.cards[i],ORG.cards[i-1]];
+      if(a==='r')[ORG.cards[i+1],ORG.cards[i]]=[ORG.cards[i],ORG.cards[i+1]];
+      if(a==='cw')c.rot=(c.rot+90)%360;if(a==='ccw')c.rot=(c.rot+270)%360;if(a==='del')c.del=!c.del;
+      drawOrganize()};
+    d.ondragstart=e=>{dragFrom=i;d.classList.add('drag');e.dataTransfer.effectAllowed='move'};
+    d.ondragend=()=>{d.classList.remove('drag');grid.querySelectorAll('.tgt').forEach(x=>x.classList.remove('tgt'))};
+    d.ondragover=e=>{if(dragFrom<0)return;e.preventDefault();e.stopPropagation();d.classList.add('tgt')};
+    d.ondragleave=()=>d.classList.remove('tgt');
+    d.ondrop=e=>{if(dragFrom<0)return;e.preventDefault();e.stopPropagation();const [c2]=ORG.cards.splice(dragFrom,1);ORG.cards.splice(i,0,c2);dragFrom=-1;drawOrganize()};
+    grid.append(d);
+  });
+  const kept=ORG.cards.filter(c=>!c.del).length,rot=ORG.cards.filter(c=>c.rot&&!c.del).length,del=ORG.cards.length-kept;
+  $('#org-sum').textContent=ORG.cards.length?`保存后共 ${kept} 页`+(del?`，删除 ${del} 页`:'')+(rot?`，旋转 ${rot} 页`:''):'';
+  const run=toolEls('organize').run;if(ORG.cards.length)run.disabled=!kept;
+}
+}
+</script>
+</body></html>

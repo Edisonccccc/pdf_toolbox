@@ -1,0 +1,344 @@
+# PDF 工具箱：合并、拆分、整理页面、压缩、水印、页码、图片转 PDF、PDF 转图片、加密、解密
+# 在浏览器里（Pyodide）运行；输入输出都是虚拟文件系统里的文件，返回 JSON 字符串。
+import json
+import os
+import re
+import shutil
+import zipfile
+
+import pymupdf
+
+OUT = "/tmp/out"
+CJK = re.compile(r"[^\x00-\xff]")
+
+
+def _fresh_out():
+    shutil.rmtree(OUT, ignore_errors=True)
+    os.makedirs(OUT)
+
+
+def _open(path, password=""):
+    doc = pymupdf.open(path)
+    if doc.needs_pass and not doc.authenticate(password or ""):
+        raise ValueError("这个 PDF 有密码，请先用「解除密码」")
+    return doc
+
+
+def _save(doc, name, **kw):
+    path = f"{OUT}/{name}"
+    try:
+        doc.subset_fonts()  # 中文字体只保留用到的字，文件小很多
+    except Exception:
+        pass
+    doc.save(path, garbage=3, deflate=True, **kw)
+    return path
+
+
+def _result(files, note=""):
+    """多个文件时额外打一个 zip。"""
+    res = {"files": [{"name": os.path.basename(f), "path": f, "size": os.path.getsize(f)} for f in files], "note": note}
+    if len(files) > 1:
+        z = f"{OUT}/all.zip"
+        with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
+            for f in files:
+                zf.write(f, os.path.basename(f))
+        res["zip"] = {"name": "all.zip", "path": z, "size": os.path.getsize(z)}
+    return json.dumps(res, ensure_ascii=False)
+
+
+def parse_ranges(spec, n):
+    """'1-3, 5, 8-' -> [[0,1,2],[4],[7..n-1]]；页码从 1 开始。"""
+    groups = []
+    for part in re.split(r"[,，;；\s]+", (spec or "").strip()):
+        if not part:
+            continue
+        m = re.fullmatch(r"(\d*)\s*[-–~]\s*(\d*)", part)
+        if m:
+            a = int(m[1]) if m[1] else 1
+            b = int(m[2]) if m[2] else n
+        elif part.isdigit():
+            a = b = int(part)
+        else:
+            raise ValueError(f"看不懂页码「{part}」，请写成 1-3, 5, 8- 这样")
+        if a > b:
+            a, b = b, a
+        a, b = max(a, 1), min(b, n)
+        if a > n:
+            raise ValueError(f"第 {a} 页超出范围（共 {n} 页）")
+        groups.append(list(range(a - 1, b)))
+    if not groups:
+        raise ValueError("请填写页码")
+    return groups
+
+
+def _pages(spec, n):
+    if not spec or spec.strip() in ("", "all", "全部"):
+        return list(range(n))
+    return sorted({p for g in parse_ranges(spec, n) for p in g})
+
+
+def _hex(c):
+    c = c.lstrip("#")
+    return tuple(int(c[i:i + 2], 16) / 255 for i in (0, 2, 4))
+
+
+def _font_for(text):
+    return pymupdf.Font("cjk") if CJK.search(text) else pymupdf.Font("helv")
+
+
+# ---------- 读取 ----------
+
+def info(path, password=""):
+    doc = pymupdf.open(path)
+    enc = doc.needs_pass
+    if enc and password:
+        enc = not doc.authenticate(password)
+    return json.dumps({"pages": 0 if enc else doc.page_count, "encrypted": bool(doc.needs_pass), "locked": bool(enc),
+                       "size": os.path.getsize(path)})
+
+
+def thumbs(path, width=150, password=""):
+    """每页一张小图 /tmp/th/<i>.png，返回 [[宽,高,旋转],...]。"""
+    doc = _open(path, password)
+    shutil.rmtree("/tmp/th", ignore_errors=True)
+    os.makedirs("/tmp/th")
+    meta = []
+    for i, page in enumerate(doc):
+        z = width / max(page.rect.width, 1)
+        page.get_pixmap(matrix=pymupdf.Matrix(z, z), alpha=False).save(f"/tmp/th/{i}.png")
+        meta.append([page.rect.width, page.rect.height, page.rotation])
+    return json.dumps(meta)
+
+
+# ---------- 工具 ----------
+
+def merge(paths_json, name="merged.pdf"):
+    _fresh_out()
+    out = pymupdf.open()
+    for p in json.loads(paths_json):
+        src = _open(p)
+        out.insert_pdf(src)
+    return _result([_save(out, name)], f"共 {out.page_count} 页")
+
+
+def split(path, mode, value, base="split"):
+    _fresh_out()
+    doc = _open(path)
+    n = doc.page_count
+    if mode == "each":
+        groups = [[i] for i in range(n)]
+    elif mode == "every":
+        k = max(1, int(value or 1))
+        groups = [list(range(i, min(i + k, n))) for i in range(0, n, k)]
+    else:
+        groups = parse_ranges(value, n)
+    files = []
+    for g in groups:
+        part = pymupdf.open()
+        for p in g:
+            part.insert_pdf(doc, from_page=p, to_page=p)
+        label = f"{g[0] + 1}" if len(g) == 1 else f"{g[0] + 1}-{g[-1] + 1}"
+        files.append(_save(part, f"{base}_p{label}.pdf"))
+    return _result(files, f"拆成 {len(files)} 个文件")
+
+
+def organize(path, ops_json, name="organized.pdf"):
+    """ops: [[原页序号, 旋转角度增量], ...]，顺序即新顺序；没列出的页被删除。"""
+    _fresh_out()
+    doc = _open(path)
+    ops = json.loads(ops_json)
+    if not ops:
+        raise ValueError("至少要保留一页")
+    out = pymupdf.open()
+    for src, rot in ops:
+        out.insert_pdf(doc, from_page=src, to_page=src)
+        pg = out[-1]
+        pg.set_rotation((pg.rotation + rot) % 360)
+    return _result([_save(out, name)], f"新文件共 {out.page_count} 页")
+
+
+def compress(path, level="medium", name="compressed.pdf"):
+    _fresh_out()
+    doc = _open(path)
+    before = os.path.getsize(path)
+    target = {"light": None, "medium": (150, 75), "strong": (96, 55)}[level]
+    shrunk = 0
+    if target:
+        dpi, q = target
+        done = set()
+        for page in doc:
+            for img in page.get_images(full=True):
+                xref, smask = img[0], img[1]
+                if xref in done or smask:
+                    continue
+                done.add(xref)
+                try:
+                    rects = page.get_image_rects(xref)
+                    if not rects:
+                        continue
+                    r = max(rects, key=lambda r: r.width * r.height)
+                    pix = pymupdf.Pixmap(doc, xref)
+                    if pix.alpha or pix.n - pix.alpha not in (1, 3):
+                        pix = pymupdf.Pixmap(pymupdf.csRGB, pix) if pix.n - pix.alpha == 4 else pix
+                        if pix.alpha:
+                            continue
+                    w_need = max(1, int(r.width / 72 * dpi))
+                    h_need = max(1, int(r.height / 72 * dpi))
+                    if pix.width > w_need * 1.15:
+                        pix = pymupdf.Pixmap(pix, w_need, h_need, None)
+                    data = pix.tobytes("jpeg", jpg_quality=q)
+                    if len(data) < len(doc.xref_stream_raw(xref) or b"") * 0.9:
+                        page.replace_image(xref, stream=data)
+                        shrunk += 1
+                except Exception:
+                    continue
+    try:
+        doc.subset_fonts()
+    except Exception:
+        pass
+    doc.scrub(metadata=False, xml_metadata=False, javascript=False, thumbnails=True, reset_fields=False,
+              reset_responses=False, attached_files=False, clean_pages=False, embedded_files=False,
+              hidden_text=False, redactions=False, redact_images=0, remove_links=False)
+    out = f"{OUT}/{name}"
+    doc.save(out, garbage=4, deflate=True, deflate_images=True, deflate_fonts=True, clean=True, use_objstms=1)
+    after = os.path.getsize(out)
+    if after >= before:
+        shutil.copy(path, out)
+        after = before
+        note = "这个文件已经很精简，压缩不了更多，输出与原文件相同"
+    else:
+        note = f"{before / 1048576:.2f} MB → {after / 1048576:.2f} MB，减小 {min(99, round(100 - after * 100 / before))}%"
+        if shrunk:
+            note += f"（重新压缩了 {shrunk} 张图片）"
+    return _result([out], note)
+
+
+def watermark(path, text, size=60, opacity=0.18, angle=45, color="#c42f29", pages="", tile=False, name="watermarked.pdf"):
+    _fresh_out()
+    doc = _open(path)
+    font = _font_for(text)
+    col = _hex(color)
+    for i in _pages(pages, doc.page_count):
+        page = doc[i]
+        rect = page.rect  # 显示方向
+        w = font.text_length(text, fontsize=size)
+        centers = []
+        if tile:
+            step_x, step_y = w + size * 3, size * 5
+            y = size * 2
+            row = 0
+            while y < rect.height + size:
+                x = -w / 2 + (row % 2) * step_x / 2
+                while x < rect.width + w:
+                    centers.append(pymupdf.Point(x, y))
+                    x += step_x
+                y += step_y
+                row += 1
+        else:
+            centers = [pymupdf.Point(rect.width / 2, rect.height / 2)]
+        # 每个位置单独写：先抵消页面本身的旋转，再按用户角度转（逆时针为正）
+        for c in centers:
+            c0 = c * page.derotation_matrix
+            t = pymupdf.TextWriter(page.rect)
+            t.append(c0 + (-w / 2, size * 0.35), text, font=font, fontsize=size)
+            t.write_text(page, color=col, opacity=opacity, morph=(c0, pymupdf.Matrix(angle + page.rotation)), overlay=True)
+    return _result([_save(doc, name)], "水印已添加")
+
+
+def page_numbers(path, fmt="{n} / {total}", pos="bottom-center", size=10, start=1, margin=28, skip_first=False,
+                 color="#333333", name="numbered.pdf"):
+    _fresh_out()
+    doc = _open(path)
+    total = doc.page_count
+    col = _hex(color)
+    k = start
+    for i, page in enumerate(doc):
+        if skip_first and i == 0:
+            continue
+        label = fmt.replace("{n}", str(k)).replace("{total}", str(total - (1 if skip_first else 0) + start - 1))
+        k += 1
+        font = _font_for(label)
+        w = font.text_length(label, fontsize=size)
+        r = page.rect
+        v, h = pos.split("-")
+        y = margin if v == "top" else r.height - margin
+        y += size * 0.35 if v == "top" else 0
+        x = {"left": margin, "center": (r.width - w) / 2, "right": r.width - margin - w}[h]
+        p0 = pymupdf.Point(x, y) * page.derotation_matrix
+        tw = pymupdf.TextWriter(page.rect)
+        tw.append(p0, label, font=font, fontsize=size)
+        tw.write_text(page, color=col, morph=(p0, pymupdf.Matrix(page.rotation)), overlay=True)
+    return _result([_save(doc, name)], f"已给 {total} 页加上页码")
+
+
+PAPER = {"a4": pymupdf.paper_rect("a4"), "letter": pymupdf.paper_rect("letter")}
+
+
+def images_to_pdf(paths_json, paper="fit", margin=0, name="images.pdf"):
+    _fresh_out()
+    out = pymupdf.open()
+    for p in json.loads(paths_json):
+        img = pymupdf.open(p)
+        r = img[0].rect
+        if paper == "fit":
+            page = out.new_page(width=r.width + 2 * margin, height=r.height + 2 * margin)
+        else:
+            pr = PAPER[paper]
+            if r.width > r.height:
+                pr = pymupdf.Rect(0, 0, pr.height, pr.width)
+            page = out.new_page(width=pr.width, height=pr.height)
+        box = page.rect + (margin, margin, -margin, -margin)
+        page.insert_image(box, filename=p, keep_proportion=True)
+    return _result([_save(out, name)], f"共 {out.page_count} 页")
+
+
+def pdf_to_images(path, fmt="png", dpi=150, pages="", base="page"):
+    _fresh_out()
+    doc = _open(path)
+    files = []
+    for i in _pages(pages, doc.page_count):
+        pix = doc[i].get_pixmap(dpi=int(dpi), alpha=False)
+        f = f"{OUT}/{base}_{i + 1}.{fmt}"
+        if fmt == "jpg":
+            open(f, "wb").write(pix.tobytes("jpeg", jpg_quality=88))
+        else:
+            pix.save(f)
+        files.append(f)
+    return _result(files, f"导出 {len(files)} 张图片")
+
+
+def protect(path, user_pw, owner_pw="", allow_print=True, allow_copy=False, name="protected.pdf"):
+    _fresh_out()
+    if not user_pw and not owner_pw:
+        raise ValueError("请至少设置一个密码")
+    doc = _open(path)
+    perm = pymupdf.PDF_PERM_ACCESSIBILITY
+    if allow_print:
+        perm |= pymupdf.PDF_PERM_PRINT | pymupdf.PDF_PERM_PRINT_HQ
+    if allow_copy:
+        perm |= pymupdf.PDF_PERM_COPY
+    out = f"{OUT}/{name}"
+    doc.save(out, garbage=3, deflate=True, encryption=pymupdf.PDF_ENCRYPT_AES_256,
+             user_pw=user_pw, owner_pw=owner_pw or user_pw, permissions=perm)
+    return _result([out], "已加密（AES-256）" + ("，打开需要密码" if user_pw else "，打开不需要密码但限制了权限"))
+
+
+def unlock(path, password, name="unlocked.pdf"):
+    _fresh_out()
+    doc = pymupdf.open(path)
+    if not doc.needs_pass and not doc.is_encrypted:
+        raise ValueError("这个 PDF 没有密码")
+    if doc.needs_pass and not doc.authenticate(password):
+        raise ValueError("密码不对")
+    out = f"{OUT}/{name}"
+    doc.save(out, garbage=3, deflate=True, encryption=pymupdf.PDF_ENCRYPT_NONE)
+    return _result([out], "已去掉密码")
+
+
+def extract_text(path, pages="", name="text.txt"):
+    _fresh_out()
+    doc = _open(path)
+    parts = [f"--- 第 {i + 1} 页 ---\n" + doc[i].get_text() for i in _pages(pages, doc.page_count)]
+    out = f"{OUT}/{name}"
+    open(out, "w", encoding="utf-8").write("\n".join(parts))
+    return _result([out], f"提取了 {len(parts)} 页文字")
