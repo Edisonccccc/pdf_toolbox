@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Edison 的 PDF 工具箱 1.0</title>
-<meta name="description" content="Edison 的 PDF 工具箱 1.0：上传 PDF 或图片，在浏览器里编辑文字、整理页面、加水印和页码、压缩、加密、拆分、导出图片。文件不上传。Provided by Edison.">
+<title>Edison 的神秘 PDF 工具箱 v1.1</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2064%2064%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lgf%22%20x1%3D%226%22%20y1%3D%224%22%20x2%3D%2258%22%20y2%3D%2262%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%233b82f6%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%232563eb%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231e3a8a%22/%3E%3C/linearGradient%3E%3CradialGradient%20id%3D%22lhf%22%20cx%3D%2232%22%20cy%3D%2234%22%20r%3D%2212%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fbbf24%22%20stop-opacity%3D%22.55%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fbbf24%22%20stop-opacity%3D%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2215%22%20fill%3D%22url%28%23lgf%29%22/%3E%3Cpath%20d%3D%22M19%2012h18l10%2010v28a3%203%200%200%201-3%203H19a3%203%200%200%201-3-3V15a3%203%200%200%201%203-3z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M37%2012v7a3%203%200%200%200%203%203h7z%22%20fill%3D%22%23c7d7fe%22/%3E%3Ccircle%20class%3D%22halo%22%20cx%3D%2231.5%22%20cy%3D%2233%22%20r%3D%2211%22%20fill%3D%22url%28%23lhf%29%22/%3E%3Cpath%20d%3D%22M31.5%2024.5a7.6%207.6%200%200%200-4.4%2013.8V41h8.8v-2.7a7.6%207.6%200%200%200-4.4-13.8z%22%20fill%3D%22none%22%20stroke%3D%22%231e3a8a%22%20stroke-width%3D%222.1%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20class%3D%22fil%22%20d%3D%22M28.6%2033.8l1.4-2%201.5%202%201.5-2%201.4%202%22%20fill%3D%22none%22%20stroke%3D%22%23f59e0b%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M28.4%2044.4h6.2M29.4%2047.2h4.2%22%20stroke%3D%22%231e3a8a%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M52%208.5l1.3%203.4%203.4%201.3-3.4%201.3-1.3%203.4-1.3-3.4-3.4-1.3%203.4-1.3z%22%20fill%3D%22%23fde68a%22/%3E%3C/svg%3E">
+<meta name="description" content="Edison 的神秘 PDF 工具箱 v1.1：上传 PDF 或图片，在浏览器里编辑文字、整理页面、加水印和页码、压缩、加密、拆分、导出图片。文件不上传。Provided by Edison.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -54,7 +55,7 @@ input[type=range]{accent-color:var(--acc);min-height:28px;width:100%}
 .top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.86);backdrop-filter:saturate(1.3) blur(12px);border-bottom:1px solid var(--line)}
 .bar1{display:flex;align-items:center;gap:12px;padding:11px max(3vw,16px);max-width:1320px;margin:0 auto}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:16px}
-.logo svg{width:24px;height:24px;flex:none;color:var(--acc)}
+.logo .logo-svg{width:28px;height:28px;flex:none;filter:drop-shadow(0 2px 4px rgba(37,99,235,.25))}
 .ver{font:500 11.5px/1 var(--mono);padding:4px 6px;border-radius:5px;border:1px solid var(--line2);color:var(--mute)}
 .chip{margin-inline-start:auto;display:inline-flex;align-items:center;gap:8px;font:500 12px/1 var(--mono);color:var(--mute);padding:7px 10px;border-radius:6px;border:1px solid var(--line)}
 .chip i{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);animation:pulse 1s ease-in-out infinite}
@@ -64,12 +65,27 @@ input[type=range]{accent-color:var(--acc);min-height:28px;width:100%}
 </style>
 <div id="prog"></div>
 <header class="top"><div class="bar1">
-  <a class="logo" href="#home" aria-label="Edison 的 PDF 工具箱首页"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6M19 3h6v6M25 19v6h-6M9 25H3v-6"/><path d="M8 14h12" stroke-width="2.4"/></svg><span>Edison 的 PDF 工具箱</span></a>
-  <span class="ver">1.0</span>
+  <a class="logo" href="#home" aria-label="Edison 的神秘 PDF 工具箱首页"><svg class="logo-svg " viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgh" x1="6" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3b82f6"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient><radialGradient id="lhh" cx="32" cy="34" r="12" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fbbf24" stop-opacity=".55"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient></defs><rect x="2" y="2" width="60" height="60" rx="15" fill="url(#lgh)"/><path d="M19 12h18l10 10v28a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3V15a3 3 0 0 1 3-3z" fill="#fff"/><path d="M37 12v7a3 3 0 0 0 3 3h7z" fill="#c7d7fe"/><circle class="halo" cx="31.5" cy="33" r="11" fill="url(#lhh)"/><path d="M31.5 24.5a7.6 7.6 0 0 0-4.4 13.8V41h8.8v-2.7a7.6 7.6 0 0 0-4.4-13.8z" fill="none" stroke="#1e3a8a" stroke-width="2.1" stroke-linejoin="round"/><path class="fil" d="M28.6 33.8l1.4-2 1.5 2 1.5-2 1.4 2" fill="none" stroke="#f59e0b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M28.4 44.4h6.2M29.4 47.2h4.2" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round"/><path d="M52 8.5l1.3 3.4 3.4 1.3-3.4 1.3-1.3 3.4-1.3-3.4-3.4-1.3 3.4-1.3z" fill="#fde68a"/></svg><span>Edison 的神秘 PDF 工具箱</span></a>
+  <span class="ver">v1.1</span>
   <span class="chip" id="chip" role="status"><i></i><span id="chiptxt">engine: loading</span></span>
 </div></header>
 
 <style>
+.bh{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 0 30px}
+.bigl{position:relative;width:96px;height:96px;margin-bottom:22px}
+.bigl::before{content:"";position:absolute;inset:-28px;border-radius:50%;background:radial-gradient(closest-side,rgba(59,130,246,.28),transparent);z-index:-1}
+.bigl .logo-svg{width:100%;height:100%;filter:drop-shadow(0 14px 24px rgba(30,58,138,.35))}
+.big .fil{stroke-dasharray:14;stroke-dashoffset:14;animation:filon .7s .35s ease-out forwards}
+.big .halo{opacity:0;animation:glow 1.4s .9s ease-out forwards}
+@keyframes filon{to{stroke-dashoffset:0}}@keyframes glow{40%{opacity:1}to{opacity:.75}}
+.pname span{display:inline-block}
+.pname{margin:0 0 14px;font-weight:700;font-size:clamp(34px,5.6vw,64px);line-height:1.05;letter-spacing:-.035em;text-wrap:balance}
+.tag{margin:0 0 20px;font-size:17px;color:var(--mute);max-width:34em;text-wrap:pretty}
+.pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0;padding:0;list-style:none}
+.pills li{font-size:13px;color:var(--ink2);padding:5px 11px;border-radius:999px;background:var(--panel2);border:1px solid var(--line)}
+.pills li.mono{color:var(--acc);border-color:#c7d7fe;background:var(--tint)}
+.upw{max-width:780px;margin:0 auto}
+.upw .steps2{justify-content:center}
 .home{max-width:1180px;margin:0 auto;padding:clamp(28px,5vw,64px) max(3vw,16px) 48px}
 .h1{margin:0 0 10px;font-weight:600;font-size:clamp(32px,4.4vw,52px);line-height:1.08;letter-spacing:-.03em}
 .h1 span{display:inline-block}
@@ -120,16 +136,19 @@ input[type=range]{accent-color:var(--acc);min-height:28px;width:100%}
 .beamr{animation:sweep 2.2s .3s cubic-bezier(.45,0,.55,1) both}
 @keyframes box{from{opacity:0}to{opacity:1}}@keyframes gone{to{opacity:0}}@keyframes fade{to{opacity:1}}
 @keyframes sweep{from{transform:translateY(-60px);opacity:1}92%{opacity:1}to{transform:translateY(470px);opacity:0}}
-@media(max-width:860px){.homeg{grid-template-columns:minmax(0,1fr)}.scan{display:none}}
+@media(max-width:600px){.bigl{width:76px;height:76px;margin-bottom:16px}.tag{font-size:15.5px}.bh{padding-bottom:22px}}
 @media(max-width:600px){.home{padding:24px 14px 40px}.lead{font-size:15.5px;margin-bottom:20px}
   .upl{grid-template-columns:auto minmax(0,1fr);padding:20px 18px;gap:4px 16px}.upl .ic{width:46px;height:46px}.upl .ut b{font-size:17px}
   .upl .acts{grid-column:1/-1;margin-top:10px}.upl .acts .btn{flex:1}.files .pw{padding-left:0}.stage .row .btn.primary{width:100%}}
 </style>
 <section class="view home" data-view="home">
-  <div class="homeg">
-    <div>
-      <h1 class="h1"><span>PDF 处理，</span><span>全部在本地完成。</span></h1>
-      <p class="lead">先上传 PDF 或图片，再选要做的事：改文字、调整页面、加水印、压缩、加密、导出。文件从头到尾不离开你的设备。</p>
+  <div class="bh">
+    <div class="bigl"><svg class="logo-svg big" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgb" x1="6" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3b82f6"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient><radialGradient id="lhb" cx="32" cy="34" r="12" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fbbf24" stop-opacity=".55"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient></defs><rect x="2" y="2" width="60" height="60" rx="15" fill="url(#lgb)"/><path d="M19 12h18l10 10v28a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3V15a3 3 0 0 1 3-3z" fill="#fff"/><path d="M37 12v7a3 3 0 0 0 3 3h7z" fill="#c7d7fe"/><circle class="halo" cx="31.5" cy="33" r="11" fill="url(#lhb)"/><path d="M31.5 24.5a7.6 7.6 0 0 0-4.4 13.8V41h8.8v-2.7a7.6 7.6 0 0 0-4.4-13.8z" fill="none" stroke="#1e3a8a" stroke-width="2.1" stroke-linejoin="round"/><path class="fil" d="M28.6 33.8l1.4-2 1.5 2 1.5-2 1.4 2" fill="none" stroke="#f59e0b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M28.4 44.4h6.2M29.4 47.2h4.2" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round"/><path d="M52 8.5l1.3 3.4 3.4 1.3-3.4 1.3-1.3 3.4-1.3-3.4-3.4-1.3 3.4-1.3z" fill="#fde68a"/></svg></div>
+    <h1 class="pname"><span>Edison 的</span><span>神秘 PDF 工具箱</span></h1>
+    <p class="tag">放进 PDF 或照片，改字、整理页面、加水印、压缩、加密，一站搞定。全部在你的浏览器里完成，文件不会离开你的设备。</p>
+    <ul class="pills"><li class="mono">v1.1</li><li>免费</li><li>无需注册</li><li>不上传文件</li></ul>
+  </div>
+  <div class="upw">
       <p class="steps2"><b class="on">1</b>上传文件<i></i><b>2</b>处理和导出</p>
       <div class="upl" id="upl" tabindex="0" role="button" aria-label="选择 PDF 或图片">
         <span class="ic" id="uplic"></span><span class="ut"><b>拖入 PDF 或图片</b><span>可以一次放多个，按顺序拼成一份文档</span></span>
@@ -144,21 +163,6 @@ input[type=range]{accent-color:var(--acc);min-height:28px;width:100%}
           <button class="btn primary" id="stagego" disabled>开始</button>
         </div>
       </div>
-    </div>
-    <div class="scan" aria-hidden="true">
-      <svg viewBox="0 0 400 400">
-        <defs><filter id="psh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0d1015" flood-opacity=".14"/></filter><linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2563eb" stop-opacity="0"/><stop offset=".85" stop-color="#2563eb" stop-opacity=".14"/><stop offset="1" stop-color="#2563eb" stop-opacity=".85"/></linearGradient></defs>
-        <rect x="88" y="44" width="224" height="312" rx="3" fill="#fff" filter="url(#psh)"/>
-        <g fill="#c9ced6"><rect x="112" y="72" width="104" height="11" rx="1.5" fill="#1d2129"/><rect x="112" y="100" width="176" height="6" rx="1"/><rect x="112" y="114" width="160" height="6" rx="1"/><rect x="112" y="128" width="170" height="6" rx="1"/>
-          <rect class="sline go" x="112" y="152" width="120" height="6" rx="1"/><rect x="112" y="176" width="176" height="6" rx="1"/><rect x="112" y="190" width="132" height="6" rx="1"/>
-          <rect x="112" y="220" width="176" height="76" rx="2" fill="#e3e6eb"/><rect x="112" y="314" width="70" height="6" rx="1"/><rect x="246" y="314" width="42" height="6" rx="1" fill="#1d2129"/></g>
-        <rect class="snew" x="112" y="152" width="96" height="6" rx="1" fill="#d9382d"/>
-        <rect class="sbox" x="108" y="68" width="112" height="19" rx="2" style="animation-delay:.55s"/><rect class="sbox" x="108" y="96" width="184" height="42" rx="2" style="animation-delay:.85s"/>
-        <rect class="sbox e" x="108" y="148" width="128" height="14" rx="2" style="animation-delay:1.15s"/><rect class="sbox" x="108" y="172" width="184" height="28" rx="2" style="animation-delay:1.4s"/>
-        <rect class="sbox" x="108" y="216" width="184" height="84" rx="2" style="animation-delay:1.7s"/><rect class="sbox" x="108" y="310" width="184" height="14" rx="2" style="animation-delay:2s"/>
-        <g class="beamr"><rect x="60" y="-30" width="280" height="60" fill="url(#bm)"/><rect x="60" y="29" width="280" height="1.5" fill="#2563eb"/></g>
-      </svg>
-    </div>
   </div>
   <div class="caps"><h2>上传以后可以做的事</h2><div class="capg" id="capg"></div></div>
 </section>
@@ -403,7 +407,7 @@ footer{border-top:1px solid var(--line)}
 </div></div>
 <div id="toast" role="status" aria-live="polite"><span id="toasttxt"></span><button id="toastbtn" hidden></button></div>
 <footer><div class="fin">
-  <span class="sig">Edison 的 PDF 工具箱</span><span class="v">1.0</span><span>Provided by Edison</span><span>文件只在你的浏览器里处理，不会上传到任何服务器。</span>
+  <span class="sig">Edison 的神秘 PDF 工具箱</span><span class="v">v1.1</span><span>Provided by Edison</span><span>文件只在你的浏览器里处理，不会上传到任何服务器。</span>
   <nav><a href="https://github.com/pymupdf/PyMuPDF">PyMuPDF（AGPL-3.0）</a><a href="https://pyodide.org">Pyodide</a><a id="srca" href="#" hidden>源代码</a></nav>
 </div></footer>
 
@@ -411,7 +415,7 @@ footer{border-top:1px solid var(--line)}
 <script>
 {
 // ---------- 部署设置 ----------
-const VERSION='1.0';
+const VERSION='v1.1';
 const SOURCE_URL='https://github.com/Edisonccccc/pdf_toolbox';
 const ART=location.pathname.includes('/_f/');
 const WHL='pymupdf-1.26.0-cp312-abi3-pyodide_2024_0_wasm32.whl';
@@ -517,7 +521,7 @@ function route(){
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.dataset.view!==v);
   document.body.classList.toggle('at-home',v==='home');document.body.classList.toggle('in-edit',v==='edit');
   $('#toast').classList.remove('on');
-  document.title=(v==='home'?'':(D.name+' · '))+'Edison 的 PDF 工具箱 '+VERSION;
+  document.title=(v==='home'?'':(D.name+' · '))+'Edison 的神秘 PDF 工具箱 '+VERSION;
   scrollTo(0,0);
 }
 addEventListener('hashchange',route);
