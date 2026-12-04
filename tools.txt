@@ -342,3 +342,17 @@ def extract_text(path, pages="", name="text.txt"):
     out = f"{OUT}/{name}"
     open(out, "w", encoding="utf-8").write("\n".join(parts))
     return _result([out], f"提取了 {len(parts)} 页文字")
+
+
+def preview(path, out_png, width=200):
+    """第一页（或图片本身）的缩略图，用在文件列表和结果卡片上。"""
+    try:
+        doc = pymupdf.open(path)
+        if doc.needs_pass:
+            return "[]"
+        page = doc[0]
+        z = width / max(page.rect.width, 1)
+        page.get_pixmap(matrix=pymupdf.Matrix(z, z), alpha=False).save(out_png)
+        return json.dumps([page.rect.width, page.rect.height])
+    except Exception:
+        return "[]"
