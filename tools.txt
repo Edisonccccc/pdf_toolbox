@@ -274,21 +274,42 @@ def page_numbers(path, fmt="{n} / {total}", pos="bottom-center", size=10, start=
 PAPER = {"a4": pymupdf.paper_rect("a4"), "letter": pymupdf.paper_rect("letter")}
 
 
+def _add_image(out, p, paper="a4", margin=24):
+    img = pymupdf.open(p)
+    r = img[0].rect
+    if paper == "fit":
+        page = out.new_page(width=r.width + 2 * margin, height=r.height + 2 * margin)
+    else:
+        pr = PAPER[paper]
+        if r.width > r.height:
+            pr = pymupdf.Rect(0, 0, pr.height, pr.width)
+        page = out.new_page(width=pr.width, height=pr.height)
+    box = page.rect + (margin, margin, -margin, -margin)
+    page.insert_image(box, filename=p, keep_proportion=True)
+
+
 def images_to_pdf(paths_json, paper="fit", margin=0, name="images.pdf"):
     _fresh_out()
     out = pymupdf.open()
     for p in json.loads(paths_json):
-        img = pymupdf.open(p)
-        r = img[0].rect
-        if paper == "fit":
-            page = out.new_page(width=r.width + 2 * margin, height=r.height + 2 * margin)
-        else:
-            pr = PAPER[paper]
-            if r.width > r.height:
-                pr = pymupdf.Rect(0, 0, pr.height, pr.width)
-            page = out.new_page(width=pr.width, height=pr.height)
-        box = page.rect + (margin, margin, -margin, -margin)
-        page.insert_image(box, filename=p, keep_proportion=True)
+        _add_image(out, p, paper, margin)
+    return _result([_save(out, name)], f"共 {out.page_count} 页")
+
+
+def combine(items_json, paper="a4", margin=24, name="document.pdf"):
+    """上传的 PDF 和图片按顺序拼成一份；有密码的 PDF 用给的密码打开。"""
+    _fresh_out()
+    out = pymupdf.open()
+    for it in json.loads(items_json):
+        if it.get("kind") == "img":
+            _add_image(out, it["path"], paper, margin)
+            continue
+        src = pymupdf.open(it["path"])
+        if src.needs_pass and not src.authenticate(it.get("pw") or ""):
+            raise ValueError(f"「{it.get('name', '文件')}」的密码不对")
+        out.insert_pdf(src)
+    if not out.page_count:
+        raise ValueError("没有可用的页面")
     return _result([_save(out, name)], f"共 {out.page_count} 页")
 
 

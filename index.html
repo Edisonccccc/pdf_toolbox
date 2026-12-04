@@ -1,182 +1,322 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Edison 的 PDF 工具箱 1.0</title>
-<meta name="description" content="Edison 的 PDF 工具箱 1.0：在浏览器里编辑 PDF 文字、合并、拆分、整理页面、压缩、加水印和页码、图片与 PDF 互转、加密解密。文件不上传。Provided by Edison.">
+<meta name="description" content="Edison 的 PDF 工具箱 1.0：上传 PDF 或图片，在浏览器里编辑文字、整理页面、加水印和页码、压缩、加密、拆分、导出图片。文件不上传。Provided by Edison.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: quiet, exact, engineered — an instrument, not a storefront
-   IDEA: a document scanner: pages are parsed into boxes, a beam sweeps whatever is being processed
-   PICTURE: a page being scanned, its text lines boxed one by one, one box turning red and rewritten
-   COLOUR and TYPE: neutral graphite / white, one electric-blue signal, red only for edits; Geist + Noto Sans SC, Geist Mono for data
-   LAYOUT: home = headline + scanner panel, tools in a quiet grid; tool pages = work column + settings panel */
-:root{color-scheme:light;
-  --bg:light-dark(#ffffff,#0d0f13);--panel:light-dark(#ffffff,#14171c);--panel2:light-dark(#f6f7f9,#191d23);--line:light-dark(#e1e4e9,#252a31);--line2:light-dark(#cfd4db,#323842);
-  --ink:light-dark(#0d1015,#e7e9ec);--mute:light-dark(#5d6470,#8a919b);--acc:light-dark(#2563eb,#5b8cff);--ok:light-dark(#0d9488,#34d1b6);--red:light-dark(#d9382d,#ff6b5e);
-  --accink:light-dark(#ffffff,#08101f);--glow:color-mix(in srgb,var(--acc) 35%,transparent);--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+   IDEA: a document scanner: drop a file in, every page is laid out, each change is a new pass of the beam
+   PICTURE: the user's own pages, laid out as a sheet of thumbnails, swept by a scan beam while work runs
+   COLOUR and TYPE: white, graphite ink, one electric-blue signal, red only for text edits; Geist + Noto Sans SC, Geist Mono for data
+   LAYOUT: step 1 = upload; step 2 = workspace: pages on the left, what you can do on the right (stacked on phones) */
 :root,:root[data-theme]{color-scheme:light}
+:root{--bg:#ffffff;--panel:#ffffff;--panel2:#f6f7f9;--line:#e3e6eb;--line2:#d0d5dc;--ink:#0d1015;--ink2:#3a4150;--mute:#5d6470;
+  --acc:#2563eb;--tint:#e8efff;--ok:#0d9488;--red:#d9382d;--glow:rgba(37,99,235,.28);--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:120px}
+html{scroll-padding-top:90px}
 body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 Geist,"Noto Sans SC",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
-.btn{min-height:42px;padding:0 16px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;font-weight:500;font-size:14.5px;transition:border-color .15s,background .15s,box-shadow .15s}
-.btn:hover{border-color:color-mix(in srgb,var(--ink) 40%,var(--line2))}
-.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--accink)}
-.btn.primary:hover{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}
+.btn{min-height:42px;padding:0 16px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;font-weight:500;font-size:14.5px;transition:border-color .15s,box-shadow .15s,background .15s}
+.btn:hover{border-color:#8a93a1}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.primary:hover{box-shadow:0 0 0 4px rgba(37,99,235,.18)}
+.btn.ghost{border-color:transparent;background:transparent}.btn.ghost:hover{background:var(--panel2)}
+.btn svg{width:17px;height:17px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-button:disabled,.btn.off{opacity:.4;cursor:default;pointer-events:none}
+button:disabled{opacity:.4;cursor:default;pointer-events:none}
 .small{font-size:13px;color:var(--mute);margin:0}
 .mono{font-family:var(--mono);font-size:.92em}
 [hidden]{display:none!important}
+input[type=text],input[type=password],input[type=number],select{width:100%;min-height:42px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background:var(--panel2);font-size:16px;transition:border-color .15s,box-shadow .15s}
+input[type=text]:focus,input[type=password]:focus,input[type=number]:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,99,235,.18);background:#fff}
+input[type=color]{width:100%;min-height:42px;border:1px solid var(--line2);border-radius:8px;background:var(--panel2);padding:4px}
+input[type=range]{accent-color:var(--acc);min-height:28px;width:100%}
+.chk{display:flex;gap:10px;align-items:center;font-size:14.5px;min-height:34px;cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--acc)}
+/* 双色图标：浅蓝底 + 深色线 + 蓝色细节 */
+.ic{display:grid;place-items:center;flex:none}
+.ic svg{width:100%;height:100%;overflow:visible}
+.ic .f{fill:var(--tint);stroke:var(--ink2);stroke-width:1.4}
+.ic .s{stroke:var(--ink2);stroke-width:1.4}
+.ic .a{stroke:var(--acc);stroke-width:1.8}
+.ic .af{fill:var(--acc)}
+.ic .w{stroke:#fff;stroke-width:1.5}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body class="at-home">
 
 <style>
 #prog{position:fixed;top:0;left:0;height:2px;width:0;background:var(--acc);box-shadow:0 0 12px var(--glow);z-index:20;transition:width .4s,opacity .6s}
-.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.3) blur(12px);border-bottom:1px solid var(--line)}
-.bar1{display:flex;align-items:center;gap:12px;padding:11px max(3vw,16px);max-width:1280px;margin:0 auto}
+.top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.86);backdrop-filter:saturate(1.3) blur(12px);border-bottom:1px solid var(--line)}
+.bar1{display:flex;align-items:center;gap:12px;padding:11px max(3vw,16px);max-width:1320px;margin:0 auto}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:16px}
-.logo svg{width:26px;height:26px;flex:none;color:var(--acc)}
+.logo svg{width:24px;height:24px;flex:none;color:var(--acc)}
 .ver{font:500 11.5px/1 var(--mono);padding:4px 6px;border-radius:5px;border:1px solid var(--line2);color:var(--mute)}
 .chip{margin-inline-start:auto;display:inline-flex;align-items:center;gap:8px;font:500 12px/1 var(--mono);color:var(--mute);padding:7px 10px;border-radius:6px;border:1px solid var(--line)}
 .chip i{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);animation:pulse 1s ease-in-out infinite}
 .chip.ok i{background:var(--ok);box-shadow:0 0 8px var(--ok);animation:none}.chip.err{color:var(--red)}.chip.err i{background:var(--red);animation:none}
 @keyframes pulse{50%{opacity:.25}}
-.tabs{display:flex;gap:2px;overflow-x:auto;padding:0 max(3vw,16px);max-width:1280px;margin:0 auto;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tabs a{flex:none;padding:8px 11px 10px;color:var(--mute);text-decoration:none;font-size:14px;border-bottom:1.5px solid transparent;white-space:nowrap}
-.tabs a:hover{color:var(--ink)}
-.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--acc)}
-.tabs a i{display:none}
-.at-home .tabs{display:none}
-@media(max-width:600px){.top{position:static}.chip span{display:none}.bar1{padding:10px 14px;gap:8px}.logo{font-size:15px}.tabs{padding:0 8px}}
+@media(max-width:600px){.top{position:static}.chip span{display:none}.bar1{padding:10px 14px;gap:8px}.logo{font-size:15px}}
 </style>
 <div id="prog"></div>
-<header class="top">
-  <div class="bar1">
-    <a class="logo" href="#home" aria-label="Edison 的 PDF 工具箱首页">
-      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6M19 3h6v6M25 19v6h-6M9 25H3v-6"/><path d="M8 14h12" stroke-width="2.4"/></svg>
-      <span>Edison 的 PDF 工具箱</span>
-    </a>
-    <span class="ver">1.0</span>
-    <span class="chip" id="chip" role="status"><i></i><span id="chiptxt">engine: loading</span></span>
-  </div>
-  <nav class="tabs" aria-label="工具" id="tabs"></nav>
-</header>
+<header class="top"><div class="bar1">
+  <a class="logo" href="#home" aria-label="Edison 的 PDF 工具箱首页"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6M19 3h6v6M25 19v6h-6M9 25H3v-6"/><path d="M8 14h12" stroke-width="2.4"/></svg><span>Edison 的 PDF 工具箱</span></a>
+  <span class="ver">1.0</span>
+  <span class="chip" id="chip" role="status"><i></i><span id="chiptxt">engine: loading</span></span>
+</div></header>
 
 <style>
-.home{max-width:1280px;margin:0 auto;padding:clamp(32px,6vw,84px) max(3vw,16px) 24px}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
-.hero h1 span{display:inline-block}
-.hero h1{margin:0 0 18px;font-weight:600;font-size:clamp(36px,4.8vw,58px);line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
-.hero p{margin:0 0 30px;font-size:17px;color:var(--mute);max-width:32em}
-.hero .cta{display:flex;flex-wrap:wrap;gap:10px}
-.hero .cta .btn{min-height:46px;padding:0 20px;font-size:15px}
-.specs{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:6px 28px;margin:34px 0 0;padding:20px 0 0;border-top:1px solid var(--line);list-style:none}
-.specs b{display:block;font:500 13px var(--mono);color:var(--ink)}
-.specs span{font-size:13px;color:var(--mute)}
-.scan{position:relative;aspect-ratio:1/1;max-height:560px;width:100%;border-radius:14px;background:#f5f7fa;border:1px solid var(--line);overflow:hidden;
-  background-image:radial-gradient(#0d10151a 1px,transparent 1px);background-size:18px 18px}
+.home{max-width:1180px;margin:0 auto;padding:clamp(28px,5vw,64px) max(3vw,16px) 48px}
+.h1{margin:0 0 10px;font-weight:600;font-size:clamp(32px,4.4vw,52px);line-height:1.08;letter-spacing:-.03em}
+.h1 span{display:inline-block}
+.lead{margin:0 0 28px;font-size:17px;color:var(--mute);max-width:36em}
+.steps2{display:flex;gap:10px;align-items:center;margin:0 0 14px;font-size:13.5px;color:var(--mute)}
+.steps2 b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font:500 12px var(--mono);border:1px solid var(--line2);color:var(--ink)}
+.steps2 b.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.steps2 i{width:28px;height:1px;background:var(--line2)}
+.upl{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 22px;align-items:center;padding:26px 28px;border:1.5px dashed var(--line2);border-radius:16px;background:var(--panel2);cursor:pointer;transition:border-color .15s,background .15s,box-shadow .2s;overflow:hidden}
+.upl:hover,.upl.over{border-color:var(--acc);background:#f3f7ff}
+.upl.over{box-shadow:0 0 0 5px rgba(37,99,235,.12)}
+.upl .ic{width:60px;height:60px}
+.upl .ut{display:flex;flex-direction:column;gap:2px}.upl .ut b{font-size:19px;font-weight:600}
+.upl .ut span{color:var(--mute);font-size:14px}
+.upl .acts{display:flex;gap:8px}
+.upl::after{content:"";position:absolute;left:0;right:0;top:0;height:100%;pointer-events:none;background:linear-gradient(to bottom,transparent 70%,rgba(37,99,235,.10) 96%,rgba(37,99,235,.55));transform:translateY(-100%)}
+.upl.over::after{animation:uplscan 1.1s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes uplscan{to{transform:translateY(100%)}}
+.stage{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff;animation:rise .25s ease-out}
+.stage h3{margin:0 0 10px;font-size:13px;font-weight:500;color:var(--mute)}
+.files{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.files li{display:flex;align-items:center;gap:12px;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:10px;animation:rise .25s ease-out;flex-wrap:wrap}
+.files .ord{font:500 12px var(--mono);color:var(--mute);width:1.4em;text-align:center}
+.files .th{width:38px;height:48px;flex:none;border-radius:3px;background:#fff center/contain no-repeat;box-shadow:0 0 0 1px var(--line2)}
+.files .nm{flex:1 1 160px;display:flex;flex-direction:column;overflow:hidden}
+.files .nm b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files .nm em{font:12px var(--mono);font-style:normal;color:var(--mute)}
+.files .nm em.warn{font-family:inherit;font-size:13px;color:var(--red)}
+.files .pw{flex:1 1 100%;display:flex;gap:8px;align-items:center;padding-left:54px}
+.files .pw input{min-height:38px;max-width:260px}
+.ib{min-width:34px;min-height:34px;padding:0 8px;border:1px solid var(--line2);border-radius:7px;background:#fff;cursor:pointer;font-size:13px;line-height:1;display:inline-grid;place-items:center}
+.ib svg{width:16px;height:16px}
+.stage .row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-top:14px}
+.stage .row label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--mute);flex:0 1 220px}
+.stage .row .btn.primary{margin-inline-start:auto;min-height:46px;padding:0 22px}
+.caps{margin-top:44px}
+.caps h2{margin:0 0 14px;font-size:13px;font-weight:500;color:var(--mute);display:flex;align-items:center;gap:12px}
+.caps h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.capg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:8px}
+.cap{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;border:1px solid var(--line);font-size:14px}
+.cap .ic{width:34px;height:34px}
+.cap small{display:block;font-size:12px;color:var(--mute);line-height:1.4}
+.homeg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(24px,4vw,56px);align-items:center}
+.scan{position:relative;aspect-ratio:1/1;max-height:420px;width:100%;border-radius:14px;background:#f5f7fa;border:1px solid var(--line);overflow:hidden;background-image:radial-gradient(#0d10151a 1px,transparent 1px);background-size:18px 18px}
 .scan svg{position:absolute;inset:0;width:100%;height:100%}
-.sbox{fill:none;stroke:#2563eb;stroke-width:1.2;opacity:0;animation:box .3s forwards}
-.sbox.e{stroke:#d9382d}
-.sline{opacity:1}.sline.go{animation:gone .25s 2.45s forwards}
-.snew{opacity:0;animation:fade .35s 2.6s forwards}
+.sbox{fill:none;stroke:#2563eb;stroke-width:1.2;opacity:0;animation:box .3s forwards}.sbox.e{stroke:#d9382d}
+.sline.go{animation:gone .25s 2.45s forwards}.snew{opacity:0;animation:fade .35s 2.6s forwards}
 .beamr{animation:sweep 2.2s .3s cubic-bezier(.45,0,.55,1) both}
-@keyframes box{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
-@keyframes gone{to{opacity:0}}@keyframes fade{to{opacity:1}}
+@keyframes box{from{opacity:0}to{opacity:1}}@keyframes gone{to{opacity:0}}@keyframes fade{to{opacity:1}}
 @keyframes sweep{from{transform:translateY(-60px);opacity:1}92%{opacity:1}to{transform:translateY(470px);opacity:0}}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.scan{max-width:520px;margin:0 auto}.specs{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.home{padding:28px 16px 8px}.hero p{font-size:16px}.hero .cta .btn{flex:1}.tools{padding:16px 16px 48px}.fin{padding:20px 16px 28px}.fin nav{margin-inline-start:0}}
+@media(max-width:860px){.homeg{grid-template-columns:minmax(0,1fr)}.scan{display:none}}
+@media(max-width:600px){.home{padding:24px 14px 40px}.lead{font-size:15.5px;margin-bottom:20px}
+  .upl{grid-template-columns:auto minmax(0,1fr);padding:20px 18px;gap:4px 16px}.upl .ic{width:46px;height:46px}.upl .ut b{font-size:17px}
+  .upl .acts{grid-column:1/-1;margin-top:10px}.upl .acts .btn{flex:1}.files .pw{padding-left:0}.stage .row .btn.primary{width:100%}}
 </style>
 <section class="view home" data-view="home">
-  <div class="hero">
+  <div class="homeg">
     <div>
-      <h1><span>PDF 处理，</span><span>全部在本地完成。</span></h1>
-      <p>改 PDF 里的文字，合并、拆分、压缩、加水印。一个网页里的完整工具链，文件从头到尾不离开你的设备。</p>
-      <div class="cta"><a class="btn primary" href="#edit">打开 PDF 改文字</a><a class="btn" href="#tools">全部工具</a></div>
-      <ul class="specs">
-        <li><b>0 次上传</b><span>WebAssembly 本地运行</span></li>
-        <li><b>12 个工具</b><span>编辑、页面、转换、安全</span></li>
-        <li><b>AES-256</b><span>加密与解密</span></li>
-      </ul>
+      <h1 class="h1"><span>PDF 处理，</span><span>全部在本地完成。</span></h1>
+      <p class="lead">先上传 PDF 或图片，再选要做的事：改文字、调整页面、加水印、压缩、加密、导出。文件从头到尾不离开你的设备。</p>
+      <p class="steps2"><b class="on">1</b>上传文件<i></i><b>2</b>处理和导出</p>
+      <div class="upl" id="upl" tabindex="0" role="button" aria-label="选择 PDF 或图片">
+        <span class="ic" id="uplic"></span><span class="ut"><b>拖入 PDF 或图片</b><span>可以一次放多个，按顺序拼成一份文档</span></span>
+        <span class="acts"><span class="btn primary">选择文件</span><button class="btn" id="demo" type="button">用示例试试</button></span>
+        <input type="file" id="upfile" multiple accept=".pdf,application/pdf,.jpg,.jpeg,.png,.gif,.bmp,.tif,.tiff,image/*" hidden>
+      </div>
+      <div class="stage" id="stage" hidden>
+        <h3 id="stagett">文件顺序</h3>
+        <ul class="files" id="stagelist"></ul>
+        <div class="row">
+          <label id="stagepaper" hidden>图片的页面大小<select id="paper"><option value="a4" selected>A4</option><option value="letter">Letter</option><option value="fit">和图片一样大</option></select></label>
+          <button class="btn primary" id="stagego" disabled>开始</button>
+        </div>
+      </div>
     </div>
     <div class="scan" aria-hidden="true">
       <svg viewBox="0 0 400 400">
-        <defs><filter id="psh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0d1015" flood-opacity=".14"/></filter><linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8cff" stop-opacity="0"/><stop offset=".85" stop-color="#2563eb" stop-opacity=".14"/><stop offset="1" stop-color="#2563eb" stop-opacity=".85"/></linearGradient></defs>
-        <rect x="88" y="44" width="224" height="312" rx="3" fill="#ffffff" filter="url(#psh)"/>
-        <g fill="#c9ced6"><rect x="112" y="72" width="104" height="11" rx="1.5" fill="#1d2129"/>
-          <rect x="112" y="100" width="176" height="6" rx="1"/><rect x="112" y="114" width="160" height="6" rx="1"/><rect x="112" y="128" width="170" height="6" rx="1"/>
-          <rect class="sline go" x="112" y="152" width="120" height="6" rx="1"/>
-          <rect x="112" y="176" width="176" height="6" rx="1"/><rect x="112" y="190" width="132" height="6" rx="1"/>
-          <rect x="112" y="220" width="176" height="76" rx="2" fill="#e3e6eb"/>
-          <rect x="112" y="314" width="70" height="6" rx="1"/><rect x="246" y="314" width="42" height="6" rx="1" fill="#1d2129"/></g>
+        <defs><filter id="psh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0d1015" flood-opacity=".14"/></filter><linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2563eb" stop-opacity="0"/><stop offset=".85" stop-color="#2563eb" stop-opacity=".14"/><stop offset="1" stop-color="#2563eb" stop-opacity=".85"/></linearGradient></defs>
+        <rect x="88" y="44" width="224" height="312" rx="3" fill="#fff" filter="url(#psh)"/>
+        <g fill="#c9ced6"><rect x="112" y="72" width="104" height="11" rx="1.5" fill="#1d2129"/><rect x="112" y="100" width="176" height="6" rx="1"/><rect x="112" y="114" width="160" height="6" rx="1"/><rect x="112" y="128" width="170" height="6" rx="1"/>
+          <rect class="sline go" x="112" y="152" width="120" height="6" rx="1"/><rect x="112" y="176" width="176" height="6" rx="1"/><rect x="112" y="190" width="132" height="6" rx="1"/>
+          <rect x="112" y="220" width="176" height="76" rx="2" fill="#e3e6eb"/><rect x="112" y="314" width="70" height="6" rx="1"/><rect x="246" y="314" width="42" height="6" rx="1" fill="#1d2129"/></g>
         <rect class="snew" x="112" y="152" width="96" height="6" rx="1" fill="#d9382d"/>
-        <g>
-          <rect class="sbox" x="108" y="68" width="112" height="19" rx="2" style="animation-delay:.55s"/>
-          <rect class="sbox" x="108" y="96" width="184" height="42" rx="2" style="animation-delay:.85s"/>
-          <rect class="sbox e" x="108" y="148" width="128" height="14" rx="2" style="animation-delay:1.15s"/>
-          <rect class="sbox" x="108" y="172" width="184" height="28" rx="2" style="animation-delay:1.4s"/>
-          <rect class="sbox" x="108" y="216" width="184" height="84" rx="2" style="animation-delay:1.7s"/>
-          <rect class="sbox" x="108" y="310" width="184" height="14" rx="2" style="animation-delay:2s"/>
-        </g>
+        <rect class="sbox" x="108" y="68" width="112" height="19" rx="2" style="animation-delay:.55s"/><rect class="sbox" x="108" y="96" width="184" height="42" rx="2" style="animation-delay:.85s"/>
+        <rect class="sbox e" x="108" y="148" width="128" height="14" rx="2" style="animation-delay:1.15s"/><rect class="sbox" x="108" y="172" width="184" height="28" rx="2" style="animation-delay:1.4s"/>
+        <rect class="sbox" x="108" y="216" width="184" height="84" rx="2" style="animation-delay:1.7s"/><rect class="sbox" x="108" y="310" width="184" height="14" rx="2" style="animation-delay:2s"/>
         <g class="beamr"><rect x="60" y="-30" width="280" height="60" fill="url(#bm)"/><rect x="60" y="29" width="280" height="1.5" fill="#2563eb"/></g>
       </svg>
     </div>
   </div>
+  <div class="caps"><h2>上传以后可以做的事</h2><div class="capg" id="capg"></div></div>
 </section>
 
 <style>
-.tools{max-width:1280px;margin:0 auto;padding:24px max(3vw,16px) 64px}
-.fam{margin-top:30px}
-.fam h2{margin:0 0 12px;font-size:13px;font-weight:500;color:var(--mute);display:flex;align-items:center;gap:12px}
-.fam h2::after{content:"";flex:1;height:1px;background:var(--line)}
-.fam>p{display:none}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
-.tc{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:start;padding:16px;border-radius:10px;background:var(--panel);border:1px solid var(--line);text-decoration:none;transition:border-color .15s,box-shadow .2s}
-.tc:hover{border-color:color-mix(in srgb,var(--acc) 60%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--acc) 30%,transparent),0 8px 30px -12px var(--glow)}
-.tc .ic{grid-row:span 2}
-.tc b{font-size:15.5px;font-weight:600}
-.tc span{font-size:13.5px;color:var(--mute);line-height:1.5}
-.ic{width:38px;height:38px;border-radius:8px;display:grid;place-items:center;border:1px solid var(--line2);background:var(--panel2);color:var(--ink)}
-.tc:hover .ic{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 50%,var(--line2))}
-.ic svg{width:20px;height:20px}
+.wbar{position:sticky;top:51px;z-index:8;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px max(3vw,16px);background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.wbar .doc{margin-inline-end:auto;display:flex;align-items:baseline;gap:10px;overflow:hidden}
+.wbar .doc b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wbar .doc span{font:12.5px var(--mono);color:var(--mute);white-space:nowrap}
+.wlay{display:grid;grid-template-columns:minmax(0,1fr) 360px;align-items:start;max-width:1320px;margin:0 auto}
+.pmain{padding:20px max(2vw,14px) 60px;min-height:calc(100vh - 120px)}
+.phead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:14px;font-size:13.5px;color:var(--mute)}
+.phead b{color:var(--ink);font-weight:600;font-size:15px}
+.pend{display:inline-flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;border-radius:8px;background:#fff7e6;border:1px solid #f3d9a4;color:#7a5200;font-size:13px;animation:rise .2s ease-out}
+.pend .btn{min-height:30px;padding:0 10px;font-size:13px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.card{position:relative;display:flex;flex-direction:column;gap:7px;cursor:grab;animation:rise .3s ease-out backwards}
+.card.drag{opacity:.35}.card.tgt .ct{outline:2px dashed var(--acc);outline-offset:3px}
+.card .ct{position:relative;aspect-ratio:3/4;display:grid;place-items:center;border-radius:8px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;transition:border-color .15s}
+.card:hover .ct{border-color:var(--line2)}
+.card .ct img{max-width:88%;max-height:88%;background:#fff;box-shadow:0 0 0 1px rgba(13,16,21,.08),0 6px 14px -8px rgba(13,16,21,.35);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.card .pcap{display:flex;justify-content:space-between;align-items:center;font:12px var(--mono);color:var(--mute);padding:0 2px}
+.card .pcap .chg{color:var(--acc)}
+.card .tb{position:absolute;left:6px;right:6px;bottom:6px;display:flex;justify-content:center;gap:3px;padding:3px;border-radius:8px;background:rgba(255,255,255,.94);box-shadow:0 2px 10px -2px rgba(13,16,21,.25);opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
+.card:hover .tb,.card:focus-within .tb{opacity:1;transform:none}
+.card .tb button{flex:1;min-width:0;min-height:30px;border:0;border-radius:6px;background:transparent;cursor:pointer;display:grid;place-items:center;color:var(--ink2)}
+.card .tb button:hover{background:var(--panel2);color:var(--acc)}
+.card .tb svg{width:16px;height:16px}
+.card.del .ct{opacity:.45;outline:1.5px solid var(--red);outline-offset:-1px}.card.del .pcap{color:var(--red)}
+.card .ct::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(to bottom,transparent,rgba(37,99,235,.14) 82%,rgba(37,99,235,.8)) no-repeat;background-size:100% 30%}
+.pgrid.scanning .card .ct::after{animation:cscan 1.05s cubic-bezier(.45,0,.55,1) infinite;animation-delay:calc(var(--i) * 70ms)}
+.pgrid.fresh .card .ct img{animation:fresh .45s ease-out backwards;animation-delay:calc(var(--i) * 35ms)}
+@keyframes cscan{0%{opacity:1;background-position:0 -45%}90%{opacity:1}100%{opacity:0;background-position:0 145%}}
+@keyframes fresh{from{opacity:0;transform:scale(.97)}}
+@media (hover:none){.card .tb{opacity:1;transform:none;position:static;margin-top:-2px;box-shadow:none;border:1px solid var(--line)}}
 </style>
-<section class="view tools" data-view="home" id="tools" aria-label="全部工具"></section>
+<section class="view" data-view="work" hidden>
+  <div class="wbar">
+    <span class="doc"><b id="docname">文档</b><span id="docver"></span></span>
+    <span class="pend" id="pend" hidden><span id="pendtxt"></span><button class="btn" id="pendrev">还原</button><button class="btn primary" id="pendok">应用</button></span>
+    <button class="btn ghost" id="vundo" aria-label="撤销" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5L3.5 8.5 7 12"/><path d="M4 8.5h8a4.5 4.5 0 0 1 0 9H9"/></svg><span class="bl">撤销</span></button>
+    <button class="btn ghost" id="vredo" aria-label="重做" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5l3.5 3.5L13 12"/><path d="M16 8.5H8a4.5 4.5 0 0 0 0 9h3"/></svg><span class="bl">重做</span></button>
+    <a class="btn" href="#home" id="newdoc">新文件</a>
+    <button class="btn primary" id="quickdl">下载 PDF</button>
+  </div>
+  <div class="wlay">
+    <div class="pmain">
+      <div class="phead"><b id="pcount">页面</b><span id="phint">拖动排序；把鼠标移到页面上可以旋转或删除</span></div>
+      <div class="pgrid" id="pgrid"></div>
+    </div>
+    <aside class="tpanel" id="tpanel"></aside>
+  </div>
+</section>
 
 <style>
-.ebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(3vw,16px);border-bottom:1px solid var(--line);background:var(--panel)}
+.tpanel{scroll-margin-top:120px;position:sticky;top:112px;max-height:calc(100vh - 112px);overflow:auto;padding:20px;border-left:1px solid var(--line);min-height:calc(100vh - 112px)}
+.tpanel h3{margin:6px 0 10px;font-size:13px;font-weight:500;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;text-align:start;transition:border-color .15s,box-shadow .2s,transform .15s}
+.tile:hover{border-color:rgba(37,99,235,.55);box-shadow:0 0 0 1px rgba(37,99,235,.25),0 8px 22px -12px var(--glow)}
+.tile .ic{width:34px;height:34px}
+.tile b{font-size:14.5px;font-weight:600;line-height:1.2}
+.tile small{display:block;font-size:12px;color:var(--mute);line-height:1.4;margin-top:2px}
+.tform{animation:rise .2s ease-out}
+.tform .back{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--mute);cursor:pointer;padding:4px 0;font-size:13.5px}
+.tform .back:hover{color:var(--ink)}
+.tform .tt{display:flex;align-items:center;gap:12px;margin:10px 0 18px}
+.tform .tt .ic{width:40px;height:40px}
+.tform .tt b{font-size:19px;font-weight:600}
+.tform .tt small{display:block;font-size:13px;color:var(--mute)}
+.fbody{display:flex;flex-direction:column;gap:14px}
+.fbody label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--mute)}
+.fbody .chk{flex-direction:row;color:var(--ink)}
+.fbody .hint{font-size:13px;color:var(--mute);margin:0}
+.fbody .run{width:100%;min-height:46px;font-size:15px;margin-top:4px}
+.seg{display:flex;flex-direction:column;gap:6px}
+.fbody .seg label{flex-direction:row;align-items:center;gap:10px;padding:0 12px;min-height:44px;border:1px solid var(--line2);border-radius:8px;background:var(--panel2);color:var(--ink);cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.fbody .seg label:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);background:#fff}
+.seg input{accent-color:var(--acc)}
+.seg small{margin-inline-start:auto;font:12px var(--mono);color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.out{margin-top:16px}.out:empty{display:none}
+.pipe{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding:16px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);animation:rise .25s ease-out}
+.stack{position:relative;width:70px;height:90px}
+.stack .sh{position:absolute;inset:0;border-radius:3px;background:#fff center/contain no-repeat;box-shadow:0 0 0 1px var(--line2),0 6px 14px -8px rgba(0,0,0,.4)}
+.stack .sh:nth-child(1){z-index:3}.stack .sh:nth-child(2){transform:translate(6px,-6px) rotate(3deg);opacity:.75}.stack .sh:nth-child(3){transform:translate(12px,-12px) rotate(6deg);opacity:.5}
+.stack .beam{position:absolute;inset:0;border-radius:3px;overflow:hidden;z-index:5}
+.stack .beam::before{content:"";position:absolute;left:-10%;right:-10%;height:40%;background:linear-gradient(to bottom,transparent,rgba(37,99,235,.2) 80%,rgba(37,99,235,.9));box-shadow:0 8px 16px -4px var(--glow);animation:beam 1.1s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes beam{from{transform:translateY(-100%)}to{transform:translateY(260%)}}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.steps li{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px}
+.steps li::before{content:"";width:15px;height:15px;flex:none;border-radius:50%;border:1.5px solid var(--line2);box-sizing:border-box}
+.steps li.go{color:var(--ink)}.steps li.go::before{border-color:var(--acc);border-right-color:transparent;animation:spin .7s linear infinite}
+.steps li.ok{color:var(--ink)}.steps li.ok::before{border-color:var(--ok);background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2.2'/%3E%3C/svg%3E") center/11px no-repeat}
+.steps li em{margin-inline-start:auto;font:12px var(--mono);font-style:normal;color:var(--mute)}
+.res{padding:14px;border-radius:12px;background:#fff;border:1px solid var(--line);animation:land .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes land{from{opacity:0;transform:translateY(8px) scale(.985)}}
+.res .note{margin:0 0 12px;font-weight:600;font-size:14.5px;display:flex;align-items:flex-start;gap:10px}
+.res .note::before{content:"";width:20px;height:20px;flex:none;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2.2'/%3E%3C/svg%3E") center/13px no-repeat;box-shadow:0 0 0 4px rgba(13,148,136,.15)}
+.res .note .mono{margin-inline-start:auto;font-weight:400;font-size:12px;color:var(--mute);white-space:nowrap}
+.res.bad .note,.res.busy .note{margin:0}
+.res.bad .note{color:var(--red);font-weight:500}.res.bad .note::before{background:var(--red);box-shadow:none;content:"!";color:#fff;font-size:13px;display:grid;place-items:center}
+.res.busy .note{font-weight:500}.res.busy .note::before{background:none;box-shadow:none;border:2px solid var(--line2);border-top-color:var(--acc);animation:spin .7s linear infinite}
+.rows{display:flex;flex-direction:column;gap:6px}
+.rrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);animation:rise .3s ease-out backwards}
+.rrow .th{width:36px;height:46px;flex:none;border-radius:3px;background:#fff center/contain no-repeat;box-shadow:0 0 0 1px var(--line2)}
+.rrow .th.zip{display:grid;place-items:center;font:500 10.5px var(--mono);color:var(--mute)}
+.rrow .nm{flex:1 1 120px;display:flex;flex-direction:column;overflow:hidden}
+.rrow .nm b{font-weight:500;font-size:14px;overflow-wrap:anywhere}.rrow .nm em{font:12px var(--mono);font-style:normal;color:var(--mute)}
+.rrow .btn{min-height:36px;padding:0 12px}
+.hist{margin-top:6px;border-top:1px solid var(--line);padding-top:14px}
+.hist ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.hist li button{width:100%;display:flex;gap:10px;align-items:center;padding:6px 8px;border:0;border-radius:6px;background:none;cursor:pointer;font-size:13.5px;color:var(--mute);text-align:start}
+.hist li button:hover{background:var(--panel2);color:var(--ink)}
+.hist li span{font:12px var(--mono);width:2.2em}
+.hist li.cur button{color:var(--ink);background:var(--tint)}
+.hist li.fut button{opacity:.55}
+@media(max-width:900px){
+  .wbar{top:0;padding:8px 12px}
+  .wbar{flex-wrap:wrap;overflow:visible}.wbar .doc{flex:1 1 100%;margin:0}.wbar .btn{flex:none;min-height:38px;padding:0 11px;font-size:13.5px}
+  .wbar .bl{display:none}.wbar #quickdl{margin-inline-start:auto}.wbar .pend{flex:1 1 100%;justify-content:space-between;order:9}
+  .wlay{grid-template-columns:minmax(0,1fr)}
+  .tpanel{order:-1;position:static;max-height:none;min-height:0;border-left:0;border-bottom:1px solid var(--line);padding:14px}
+  .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
+  .tile{align-items:center;text-align:center;padding:10px 6px;gap:6px}.tile small{display:none}.tile b{font-size:13px}.tile .ic{width:30px;height:30px}
+  .hist{display:none}
+  .pmain{padding:16px 12px 50px;min-height:0}
+  .pgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+  .phead #phint{display:none}
+}
+</style>
+
+<style>
+.ebar{position:sticky;top:51px;z-index:8;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(3vw,16px);border-bottom:1px solid var(--line);background:rgba(255,255,255,.94);backdrop-filter:blur(10px)}
 .ebar .fn{margin-inline-end:auto;display:flex;align-items:baseline;gap:10px;font-size:14px;color:var(--mute);overflow:hidden;white-space:nowrap}
 .ebar .fn b{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis}
 #fsub{font-family:var(--mono);font-size:12.5px}
-.grp{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:8px;background:var(--panel)}
+.grp{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:8px;background:#fff}
 .grp button{border:0;background:transparent;width:40px;min-height:40px;font-size:18px;cursor:pointer;border-radius:7px}
 #zoom{min-width:48px;text-align:center;font:500 12px var(--mono);color:var(--mute)}
-.work{display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:start;min-height:calc(100vh - 170px)}
-#pages{padding:30px 16px 64px;display:flex;flex-direction:column;align-items:center;gap:34px;overflow-x:auto;background-image:radial-gradient(color-mix(in srgb,var(--ink) 9%,transparent) 1px,transparent 1px);background-size:20px 20px}
-.pg{position:relative;flex:none;max-width:100%;scroll-margin-top:140px;background:#fff;border-radius:2px;box-shadow:0 0 0 1px var(--line),0 12px 30px -16px rgba(0,0,0,.45)}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:start;min-height:calc(100vh - 120px)}
+#pages{padding:30px 16px 64px;display:flex;flex-direction:column;align-items:center;gap:34px;overflow-x:auto;background:var(--panel2);background-image:radial-gradient(rgba(13,16,21,.08) 1px,transparent 1px);background-size:20px 20px}
+.pg{position:relative;flex:none;max-width:100%;scroll-margin-top:140px;background:#fff;border-radius:2px;box-shadow:0 0 0 1px var(--line),0 12px 30px -16px rgba(0,0,0,.35)}
 .pg img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
-.pg::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--acc) 16%,transparent) 82%,color-mix(in srgb,var(--acc) 85%,white)) no-repeat;background-size:100% 26%}
-.pg.scanning::after{animation:pgscan .8s cubic-bezier(.45,0,.55,1)}
-@keyframes pgscan{0%{opacity:1;background-position:0 -45%}88%{opacity:1}100%{opacity:0;background-position:0 145%}}
+.pg::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:linear-gradient(to bottom,transparent,rgba(37,99,235,.14) 82%,rgba(37,99,235,.8)) no-repeat;background-size:100% 26%}
+.pg.scanning::after{animation:cscan .8s cubic-bezier(.45,0,.55,1)}
 .lay{position:absolute;inset:0;z-index:1}
 .pno{position:absolute;left:0;top:-24px;font:500 12px var(--mono);color:var(--mute)}
-.pgw{position:relative}
 .t{position:absolute;scroll-margin-top:170px;white-space:pre;color:transparent;cursor:text;border-radius:2px;overflow:visible}
-.t:hover{outline:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.t:hover{outline:1px solid var(--acc);background:rgba(37,99,235,.08)}
 .t.mod{outline:1px dashed var(--red);outline-offset:1px}
 .t.ed{outline:2px solid var(--red);outline-offset:1px;z-index:2;caret-color:var(--red)}
 .t.flash{animation:fl 1.2s ease 2}
-@keyframes fl{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--red) 30%,transparent)}}
+@keyframes fl{50%{box-shadow:0 0 0 6px rgba(217,56,45,.3)}}
 .hidemarks .t.mod:not(.ed){outline:none}
-.loaded .edrop{display:none}
-aside.side{position:sticky;top:112px;max-height:calc(100vh - 112px);overflow:auto;padding:22px;border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;gap:24px}
-.side h3,.panel h3{margin:0 0 10px;font-size:13px;font-weight:500;color:var(--mute)}
+aside.side{position:sticky;top:112px;max-height:calc(100vh - 112px);overflow:auto;padding:22px;border-left:1px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:24px}
+.side h3{margin:0 0 10px;font-size:13px;font-weight:500;color:var(--mute)}
 .fld{display:flex;flex-direction:column;gap:8px}
-input[type=text],input[type=password],input[type=number],select{width:100%;min-height:42px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background:var(--panel2);font-size:16px;transition:border-color .15s,box-shadow .15s}
-input[type=text]:focus,input[type=password]:focus,input[type=number]:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
 #status{font-size:13.5px;padding:12px 14px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);margin:0;white-space:pre-line}
 #log{list-style:none;margin:0;padding:0}
 #log li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px;animation:rise .25s ease-out}
@@ -184,21 +324,16 @@ input[type=text]:focus,input[type=password]:focus,input[type=number]:focus,selec
 #log s{color:var(--mute);overflow-wrap:anywhere}
 #log b{font-weight:600;color:var(--red);overflow-wrap:anywhere;grid-column:2}
 #log .acts{grid-row:1/span 2;grid-column:3;display:flex;gap:4px}
-#log .acts button,.ib{min-width:34px;min-height:34px;padding:0 9px;border:1px solid var(--line2);border-radius:7px;background:var(--panel);cursor:pointer;font-size:13px;line-height:1}
-.chk{display:flex;gap:10px;align-items:center;font-size:14.5px;min-height:34px;cursor:pointer}
-.chk input{width:16px;height:16px;accent-color:var(--acc)}
-@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+#log .acts button{min-width:34px;min-height:34px;padding:0 9px;border:1px solid var(--line2);border-radius:7px;background:#fff;cursor:pointer;font-size:13px}
 .sheeth{display:none}
 @media(max-width:900px){
   .work{grid-template-columns:minmax(0,1fr);min-height:0}
-  .ebar{position:sticky;top:0;z-index:8;flex-wrap:nowrap;overflow-x:auto;padding:8px 12px;gap:6px;scrollbar-width:none}
-  .ebar::-webkit-scrollbar{display:none}
+  .ebar{top:0;flex-wrap:nowrap;overflow-x:auto;padding:8px 12px;gap:6px;scrollbar-width:none}.ebar::-webkit-scrollbar{display:none}
   .ebar .fn{display:none}.ebar .btn,.ebar .grp{flex:none}.ebar .btn{min-height:40px;padding:0 12px;font-size:14px}
   #pages{padding:24px 10px 120px;gap:30px}
-  .edrop{margin:4vh auto;min-height:220px}
   aside.side{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:15;max-height:74vh;padding:0 16px calc(20px + env(safe-area-inset-bottom));gap:18px;border-left:0;border-top:1px solid var(--line2);border-radius:16px 16px 0 0;box-shadow:0 -12px 36px -16px rgba(13,16,21,.3);transform:translateY(calc(100% - 62px - env(safe-area-inset-bottom)));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
   aside.side.open{transform:none}
-  .sheeth{display:flex;position:sticky;top:0;z-index:1;align-items:center;gap:10px;margin:0 -16px;padding:18px 16px 12px;min-height:62px;width:calc(100% + 32px);border:0;background:var(--panel);font-size:14.5px;cursor:pointer;text-align:start}
+  .sheeth{display:flex;position:sticky;top:0;z-index:1;align-items:center;gap:10px;margin:0 -16px;padding:18px 16px 12px;min-height:62px;width:calc(100% + 32px);border:0;background:#fff;font-size:14.5px;cursor:pointer;text-align:start}
   .sheeth .grab{position:absolute;top:7px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--line2)}
   .sheeth b{flex:1;font-weight:600}.sheeth #sheetact{font:500 12.5px var(--mono);color:var(--acc)}
   .in-edit #toast{bottom:76px}
@@ -206,18 +341,17 @@ input[type=text]:focus,input[type=password]:focus,input[type=number]:focus,selec
 </style>
 <section class="view" data-view="edit" id="v-edit" hidden>
   <div class="ebar">
-    <span class="fn"><b id="fname">编辑文字</b><span id="fsub">点任意一行改字，原文会从文件里真正删除</span></span>
-    <label class="btn">打开 PDF<input type="file" id="file" accept="application/pdf,.pdf" hidden></label>
-    <button id="demo" class="btn">用示例试试</button>
-    <span class="grp"><button id="zo" aria-label="缩小" disabled>−</button><span id="zoom">100%</span><button id="zi" aria-label="放大" disabled>+</button></span>
+    <button class="btn ghost" id="eback">返回</button>
+    <span class="fn"><b id="fname">编辑文字</b><span id="fsub"></span></span>
+    <span class="grp"><button id="zo" aria-label="缩小">−</button><span id="zoom">100%</span><button id="zi" aria-label="放大">+</button></span>
     <button id="undo" class="btn" disabled>撤销</button>
-    <button id="export" class="btn primary" disabled>导出新 PDF</button>
+    <button id="export" class="btn primary">完成修改</button>
   </div>
   <div class="work">
-    <div id="pages"><div class="drop edrop" id="drop" tabindex="0" role="button"></div></div>
+    <div id="pages"></div>
     <aside class="side" id="side">
-      <button class="sheeth" id="sheeth" aria-expanded="false" aria-controls="side"><span class="grab"></span><b id="sheetsum">还没有修改</b><span id="sheetact">展开</span></button>
-      <p id="status" role="status">打开一个 PDF，或点「用示例试试」</p>
+      <button class="sheeth" id="sheeth" aria-expanded="false" aria-controls="side"><span class="grab"></span><b id="sheetsum">点任意一行字开始修改</b><span id="sheetact">展开</span></button>
+      <p id="status" role="status">点任意一行字就能改</p>
       <div>
         <h3>修改记录 <span class="mono" id="count">0</span></h3>
         <ul id="log"></ul>
@@ -228,7 +362,7 @@ input[type=text]:focus,input[type=password]:focus,input[type=number]:focus,selec
         <h3>查找并替换</h3>
         <input type="text" id="find" placeholder="查找" autocomplete="off">
         <input type="text" id="rep" placeholder="替换为" autocomplete="off">
-        <button class="btn" id="repl" disabled>全部替换</button>
+        <button class="btn" id="repl">全部替换</button>
         <p class="small">按行查找；同一行里粗细不同的字也能一起换，各自保留原样式。</p>
       </div>
       <div class="fld">
@@ -242,116 +376,25 @@ input[type=text]:focus,input[type=password]:focus,input[type=number]:focus,selec
 </section>
 
 <style>
-.tool{max-width:1160px;margin:0 auto;padding:30px max(3vw,16px) 72px}
-.thead{display:flex;gap:14px;align-items:center;margin-bottom:24px}
-.thead .ic{width:46px;height:46px;border-radius:10px;color:var(--acc)}.thead .ic svg{width:24px;height:24px}
-.thead h2{margin:0;font-size:clamp(24px,2.6vw,30px);font-weight:600;line-height:1.1;letter-spacing:-.02em}
-.thead p{margin:3px 0 0;color:var(--mute);font-size:14.5px;max-width:60ch}
-.tl{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"main panel" "out panel";gap:20px 24px;align-items:start}
-.tl>.main{grid-area:main}.tl>.panel{grid-area:panel}.tl>.out{grid-area:out;margin:0}
-.panel{position:sticky;top:112px;padding:20px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:16px}
-.panel label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--mute)}
-.panel .chk{flex-direction:row;color:var(--ink)}
-.panel .run{width:100%;min-height:46px;font-size:15px;margin-top:4px}
-.panel .hint{font-size:13px;color:var(--mute);margin:-6px 0 0}
-.seg{display:flex;flex-direction:column;gap:6px}
-.panel .seg label{flex-direction:row;align-items:center;gap:10px;padding:0 12px;min-height:44px;border:1px solid var(--line2);border-radius:8px;background:var(--panel2);color:var(--ink);cursor:pointer;transition:border-color .15s,box-shadow .15s}
-.panel .seg label:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
-.seg input{accent-color:var(--acc)}
-.seg small{margin-inline-start:auto;font:12px var(--mono);color:var(--mute)}
-input[type=color]{width:100%;min-height:42px;border:1px solid var(--line2);border-radius:8px;background:var(--panel2);padding:4px}
-input[type=range]{accent-color:var(--acc);min-height:28px;width:100%}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;min-height:220px;padding:28px 22px;border:1px dashed var(--line2);border-radius:12px;background:var(--panel);cursor:pointer;transition:border-color .15s,background .15s,box-shadow .2s}
-.drop:hover,.drop.over{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 4%,var(--panel))}
-.drop.over{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 15%,transparent)}
-.drop svg{width:48px;height:48px;color:var(--acc)}
-.drop b{font-size:16px;font-weight:600}.drop span{color:var(--mute);font-size:13.5px}
-.edrop{margin:6vh auto;max-width:600px;width:100%;min-height:280px}
-.has .drop{min-height:0;flex-direction:row;padding:12px 16px;gap:12px;justify-content:flex-start;text-align:start}
-.has .drop svg{width:24px;height:24px;flex:none}.has .drop b{font-size:14.5px}
-@media(max-width:600px){.has .drop span{display:none}}
-.files{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
-.files li{display:flex;align-items:center;gap:12px;padding:9px 10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;animation:rise .25s ease-out}
-.files .th{width:40px;height:52px;flex:none;border-radius:3px;background:#fff center/contain no-repeat;box-shadow:0 0 0 1px var(--line2)}
-.files .nm{flex:1;display:flex;flex-direction:column;overflow:hidden}
-.files .nm b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.files .nm em{font:12px var(--mono);font-style:normal;color:var(--mute)}
-.files .nm em.warn{font-family:inherit;font-size:13px;color:var(--red)}
-.files .ord{font:500 12px var(--mono);color:var(--mute);width:1.6em;text-align:center}
-.out{margin-top:20px}.out:empty{display:none}
-
-/* 处理过程：扫描光束 + 三步流水线 */
-.pipe{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;padding:20px;border-radius:12px;background:var(--panel);border:1px solid var(--line);animation:rise .25s ease-out}
-.stack{position:relative;width:96px;height:124px}
-.stack .sh{position:absolute;inset:0;border-radius:3px;background:#fff center/contain no-repeat;box-shadow:0 0 0 1px var(--line2),0 8px 18px -10px rgba(0,0,0,.5)}
-.stack .sh:nth-child(1){z-index:3}.stack .sh:nth-child(2){transform:translate(7px,-7px) rotate(3deg);opacity:.7}.stack .sh:nth-child(3){transform:translate(14px,-14px) rotate(6deg);opacity:.45}
-.stack .beam{position:absolute;inset:0;border-radius:3px;overflow:hidden;z-index:5}
-.stack .beam::before{content:"";position:absolute;left:-10%;right:-10%;height:40%;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--acc) 22%,transparent) 80%,color-mix(in srgb,var(--acc) 90%,white));box-shadow:0 8px 18px -4px var(--glow);animation:beam 1.15s cubic-bezier(.45,0,.55,1) infinite}
-@keyframes beam{from{transform:translateY(-100%)}to{transform:translateY(260%)}}
-.stack .grid{position:absolute;inset:0;border-radius:3px;z-index:4;background-image:linear-gradient(color-mix(in srgb,var(--acc) 14%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--acc) 14%,transparent) 1px,transparent 1px);background-size:12px 12px;opacity:.7}
-.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.steps li{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:14.5px;transition:color .2s}
-.steps li::before{content:"";width:16px;height:16px;flex:none;border-radius:50%;border:1.5px solid var(--line2);box-sizing:border-box;transition:all .2s}
-.steps li.go{color:var(--ink)}
-.steps li.go::before{border-color:var(--acc);border-right-color:transparent;animation:spin .7s linear infinite}
-.steps li.ok{color:var(--ink)}
-.steps li.ok::before{border-color:var(--ok);background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2.2'/%3E%3C/svg%3E") center/12px no-repeat}
-.steps li em{margin-inline-start:auto;font:12px var(--mono);font-style:normal;color:var(--mute)}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-.res{padding:18px;border-radius:12px;background:var(--panel);border:1px solid var(--line);animation:land .35s cubic-bezier(.2,.8,.2,1)}
-@keyframes land{from{opacity:0;transform:translateY(8px) scale(.985)}}
-.res .note{margin:0 0 14px;font-weight:600;font-size:15.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.res .note::before{content:"";width:20px;height:20px;flex:none;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2.2'/%3E%3C/svg%3E") center/13px no-repeat;box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 18%,transparent)}
-.res .note .mono{margin-inline-start:auto;font-weight:400;font-size:12px;color:var(--mute)}
-.res.bad .note,.res.busy .note{margin:0}
-.res.bad .note{color:var(--red);font-weight:500}.res.bad .note::before{background:var(--red);box-shadow:none;content:"!";color:#fff;font-size:13px;display:grid;place-items:center}
-.res.busy .note{font-weight:500}.res.busy .note::before{background:none;box-shadow:none;border:2px solid var(--line2);border-top-color:var(--acc);animation:spin .7s linear infinite}
-.rows{display:flex;flex-direction:column;gap:6px}
-.rrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:9px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);animation:rise .3s ease-out backwards}
-.rrow:nth-child(2){animation-delay:.05s}.rrow:nth-child(3){animation-delay:.1s}.rrow:nth-child(4){animation-delay:.15s}.rrow:nth-child(n+5){animation-delay:.2s}
-.rrow .th{width:46px;height:58px;flex:none;border-radius:3px;background:#fff center/contain no-repeat;box-shadow:0 0 0 1px var(--line2)}
-.rrow .th.zip{display:grid;place-items:center;font:500 11px var(--mono);color:var(--mute);background:var(--panel)}
-.rrow .nm{flex:1 1 180px;display:flex;flex-direction:column;overflow:hidden}
-.rrow .nm b{font-weight:500;overflow-wrap:anywhere}.rrow .nm em{font:12px var(--mono);font-style:normal;color:var(--mute)}
-.ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px;display:flex;flex-direction:column;gap:6px;cursor:grab}
-.card.drag{opacity:.4}.card.tgt{outline:1.5px dashed var(--acc);outline-offset:2px}
-.card .ct{aspect-ratio:3/4;display:grid;place-items:center;background:var(--panel2);border-radius:6px;overflow:hidden}
-.card .ct img{max-width:92%;max-height:92%;transition:transform .25s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 0 1px rgba(0,0,0,.08),0 4px 10px -6px rgba(0,0,0,.35)}
-.card .cap{display:flex;justify-content:space-between;font:11.5px var(--mono);color:var(--mute)}
-.card .acts{display:flex;gap:4px}.card .acts .ib{flex:1;padding:0;min-width:0;min-height:32px}
-.card.del{opacity:.38}.card.del .ct{outline:1.5px solid var(--red)}
-@media(max-width:900px){.tl{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "panel" "out";gap:14px}.panel{position:static;padding:16px}
-  .tool{padding:20px 14px 56px}.thead{margin-bottom:16px}.thead .ic{width:40px;height:40px}.drop{min-height:160px}.ogrid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
-  .rrow .btn{flex:1 1 auto}}
-@media(max-width:480px){.pipe{grid-template-columns:minmax(0,1fr)}.stack{margin:4px auto 6px}}
-</style>
-<main id="toolviews"></main>
-
-<style>
-#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,130%);opacity:0;z-index:30;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:10px;background:var(--panel);color:var(--ink);border:1px solid var(--line2);box-shadow:0 16px 40px -12px rgba(0,0,0,.5);transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s;max-width:calc(100vw - 32px);pointer-events:none;font-size:14px}
-#toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
-#toast::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);flex:none}
-#toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#toast button{flex:none;white-space:nowrap;border:1px solid var(--line2);border-radius:7px;min-height:32px;padding:0 12px;background:var(--panel2);color:inherit;font-weight:500;cursor:pointer}
-footer{border-top:1px solid var(--line)}
-.fin{max-width:1280px;margin:0 auto;padding:22px max(3vw,16px) 30px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;font-size:13px;color:var(--mute)}
-.fin .sig{color:var(--ink);font-weight:500}
-.fin .v{font-family:var(--mono);font-size:12px}
-.fin nav{margin-inline-start:auto;display:flex;flex-wrap:wrap;gap:6px 18px}
-.fin a{text-decoration:none}.fin a:hover{color:var(--ink);text-decoration:underline}
-</style>
-<style>
 #medit{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;background:rgba(13,16,21,.32);opacity:0;pointer-events:none;transition:opacity .2s}
 #medit.on{opacity:1;pointer-events:auto}
-#medit .box{width:100%;background:var(--panel);border-radius:16px 16px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;transform:translateY(30px);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+#medit .box{width:100%;background:#fff;border-radius:16px 16px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;transform:translateY(30px);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 #medit.on .box{transform:none}
 #medit .lbl{font-size:13px;color:var(--mute);margin:0}
 #medit .orig{margin:0;padding:10px 12px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);color:var(--mute);overflow-wrap:anywhere;font-size:15px}
-#medit textarea{width:100%;min-height:84px;padding:10px 12px;border:1px solid var(--acc);border-radius:8px;font:16px/1.5 inherit;font-family:inherit;resize:vertical;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent);outline:none}
+#medit textarea{width:100%;min-height:84px;padding:10px 12px;border:1px solid var(--acc);border-radius:8px;font-size:16px;line-height:1.5;resize:vertical;box-shadow:0 0 0 3px rgba(37,99,235,.18);outline:none}
 #medit .acts{display:flex;gap:10px}#medit .acts .btn{flex:1;min-height:46px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,130%);opacity:0;z-index:30;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:10px;background:#fff;color:var(--ink);border:1px solid var(--line2);box-shadow:0 16px 40px -12px rgba(13,16,21,.35);transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s;max-width:calc(100vw - 32px);pointer-events:none;font-size:14px}
+#toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+#toast::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);flex:none}
+#toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toast button{flex:none;white-space:nowrap;border:1px solid var(--line2);border-radius:7px;min-height:32px;padding:0 12px;background:var(--panel2);font-weight:500;cursor:pointer}
+footer{border-top:1px solid var(--line)}
+.fin{max-width:1320px;margin:0 auto;padding:22px max(3vw,16px) 30px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;font-size:13px;color:var(--mute)}
+.fin .sig{color:var(--ink);font-weight:500}.fin .v{font-family:var(--mono);font-size:12px}
+.fin nav{margin-inline-start:auto;display:flex;flex-wrap:wrap;gap:6px 18px}
+.fin a{text-decoration:none}.fin a:hover{color:var(--ink);text-decoration:underline}
+@media(max-width:600px){.fin{padding:20px 16px 28px}.fin nav{margin-inline-start:0}}
 </style>
 <div id="medit" role="dialog" aria-modal="true" aria-labelledby="medit-t"><div class="box">
   <p class="lbl" id="medit-t">原文</p><p class="orig" id="medit-o"></p>
@@ -378,85 +421,47 @@ if(SOURCE_URL){const a=document.getElementById('srca');a.href=SOURCE_URL;a.hidde
 
 const $=s=>document.querySelector(s);
 const tick=()=>new Promise(r=>setTimeout(r,30));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const mb=n=>n>=1048576?(n/1048576).toFixed(n>=10485760?0:1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const fmt=ms=>ms<1000?Math.max(1,Math.round(ms))+' ms':(ms/1000).toFixed(2)+' s';
 const base=n=>n.replace(/\.[^.]+$/,'');
 function pyErr(e){const m=String(e&&e.message||e);const last=m.trim().split('\n').pop();return last.replace(/^\w+Error:\s*/,'')}
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
 let py=null,W=null,TL=null;
 
-// ---------- 图标与工具目录 ----------
-const P='fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
-const page='<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>';
+// ---------- 图标（双色） ----------
+const PG='<path class="f" d="M6 2.75h8.5L19 7.25v14H6z"/><path class="s" d="M14.5 2.75v4.5H19"/>';
+const SV=b=>`<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
 const ICONS={
-  edit:`<svg viewBox="0 0 24 24" ${P}><path d="M5 3h8l4 4v6"/><path d="M5 3v18h6"/><path d="M8 9h6M8 13h4"/><path d="M14 21l1-3 5-5 2 2-5 5z"/></svg>`,
-  watermark:`<svg viewBox="0 0 24 24" ${P}>${page}<path d="M8.5 17l7-7M9 12.5c1-1 2-1 3 0"/></svg>`,
-  numbers:`<svg viewBox="0 0 24 24" ${P}>${page}<path d="M10 14l-.8 4M13.2 14l-.8 4M8.8 15.3h5.4M8.4 16.8h5.4"/></svg>`,
-  merge:`<svg viewBox="0 0 24 24" ${P}><path d="M4 3h6v8H4zM14 3h6v8h-6z"/><path d="M7 11v3h10v-3M12 14v3"/><path d="M8 17h8v4H8z"/></svg>`,
-  split:`<svg viewBox="0 0 24 24" ${P}><path d="M6 3h12v7H6zM6 14h12v7H6z"/><path d="M2.5 12h3M8.5 12h2M13.5 12h2M18.5 12h3"/></svg>`,
-  organize:`<svg viewBox="0 0 24 24" ${P}><path d="M4 3h6v7H4zM14 3h6v7h-6zM4 14h6v7H4z"/><path d="M14 17.5h6M17.5 14.5l2.5 3-2.5 3"/></svg>`,
-  compress:`<svg viewBox="0 0 24 24" ${P}>${page}<path d="M12 9v3M10 10.5l2 2 2-2M12 18v-3M10 16.5l2-2 2 2"/></svg>`,
-  img2pdf:`<svg viewBox="0 0 24 24" ${P}><path d="M3 5h10v8H3z"/><path d="M3 11l3-3 3 3 2-2 2 2"/><path d="M14 13h3l4 4v4h-7z"/><path d="M15.5 9h3v2"/></svg>`,
-  pdf2img:`<svg viewBox="0 0 24 24" ${P}><path d="M3 3h6l3 3v8H3z"/><path d="M11 13h10v8H11z"/><path d="M11 19l3-3 3 3 2-2 2 2"/><path d="M15 6.5h3V9"/></svg>`,
-  text:`<svg viewBox="0 0 24 24" ${P}>${page}<path d="M9 11h6M12 11v7"/></svg>`,
-  protect:`<svg viewBox="0 0 24 24" ${P}><path d="M5 11h14v10H5z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg>`,
-  unlock:`<svg viewBox="0 0 24 24" ${P}><path d="M5 11h14v10H5z"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5"/><path d="M12 15v2"/></svg>`,
-  upload:`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6h17l9 9v27H12z"/><path d="M29 6v9h9"/><path d="M25 35V22M19.5 27.5L25 22l5.5 5.5"/></svg>`,
+  upload:SV('<path class="f" d="M5 2.75h9.5L19 7.25v14H5z"/><path class="s" d="M14.5 2.75v4.5H19"/><path class="a" d="M12 18v-7.5M9 13.3l3-3 3 3"/>'),
+  edit:SV(PG+'<path class="s" d="M9 10.5h6M9 13.5h3.5"/><path class="a" d="M13.6 20.6l.6-2.4 5.3-5.3a1.25 1.25 0 0 1 1.8 1.8L16 20z"/>'),
+  watermark:SV(PG+'<path class="a" d="M12.5 9c-1.9 2.4-2.8 3.9-2.8 5.2a2.8 2.8 0 0 0 5.6 0c0-1.3-.9-2.8-2.8-5.2z"/>'),
+  numbers:SV(PG+'<path class="s" d="M9 9.5h7"/><circle class="af" cx="12.5" cy="15.5" r="3.2"/><path class="w" d="M11.7 14.4l1-.6v3.4"/>'),
+  compress:SV(PG+'<path class="a" d="M12.5 8.5v3.3M10.6 10.1l1.9 1.9 1.9-1.9M12.5 19v-3.3M10.6 17.4l1.9-1.9 1.9 1.9"/>'),
+  add:SV('<path class="f" d="M3.5 6h9v14h-9z"/><path class="f" d="M8.5 3h7.5l3.5 3.5V17h-11z"/><path class="a" d="M14 7.5v6M11 10.5h6"/>'),
+  organize:SV('<path class="f" d="M3.5 3h7v8.5h-7zM13.5 3h7v8.5h-7zM3.5 13.5h7V22h-7z"/><path class="a" d="M15 18.2a3 3 0 1 0 3-3h-1.6M17.3 13.6l-1.5 1.6 1.5 1.6"/>'),
+  split:SV('<path class="f" d="M6 2.75h12v7.5H6zM6 13.75h12v7.5H6z"/><path class="a" d="M3 12h2.2M8.4 12h2.2M13.4 12h2.2M18.8 12H21"/>'),
+  images:SV('<path class="f" d="M3 4.5h18v15H3z"/><path class="a" d="M3.6 16.5l4.6-4.6 3.8 3.8 2.5-2.5 6 5.3"/><circle class="af" cx="16" cy="9" r="1.7"/>'),
+  text:SV(PG+'<path class="a" d="M9.3 10h6.4M12.5 10v7.5"/>'),
+  protect:SV('<path class="s" d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><path class="f" d="M5.5 10.5h13v10.5h-13z"/><path class="a" d="M12 14.5v3"/>'),
+  unlock:SV('<path class="s" d="M8.5 10.5V8a3.5 3.5 0 0 1 6.7-1.4"/><path class="f" d="M5.5 10.5h13v10.5h-13z"/><path class="a" d="M12 14.5v3"/>'),
+  download:SV(PG+'<path class="a" d="M12.5 9.5v7.2M9.6 14l2.9 2.9 2.9-2.9"/>'),
+  merge:SV('<path class="f" d="M3 3.5h7.5v9H3zM13.5 3.5H21v9h-7.5z"/><path class="a" d="M6.8 12.5v2.7h10.4v-2.7M12 15.2v2.3"/><path class="f" d="M8 18h8v3.5H8z"/>'),
 };
-const FAMS=[
-  {name:'编辑',c:'var(--red)',desc:'改内容，或者在页面上加东西。',tools:[
-    ['edit','编辑文字','点哪改哪，原文从文件里真正删除'],['watermark','加水印','半透明文字，可斜放可平铺，支持中文'],['numbers','加页码','页眉或页脚，多种格式']]},
-  {name:'页面',c:'var(--cyan)',desc:'调整文件和页面的结构。',tools:[
-    ['merge','合并','几个 PDF 按顺序合成一个'],['split','拆分','按页码范围、每 N 页或每页一个文件'],['organize','整理页面','拖动排序，旋转或删除页面'],['compress','压缩','去掉冗余数据，必要时缩小图片']]},
-  {name:'转换',c:'var(--mag)',desc:'在 PDF、图片和文字之间转换。',tools:[
-    ['img2pdf','图片转 PDF','每张图一页，支持 A4 和 Letter'],['pdf2img','PDF 转图片','PNG 或 JPG，最高 300 dpi'],['text','提取文字','导出成 .txt 文本']]},
-  {name:'安全',c:'var(--yel)',desc:'给文件加密，或者去掉你知道的密码。',tools:[
-    ['protect','加密','AES-256，可限制打印和复制'],['unlock','解除密码','输入密码，得到无密码副本']]},
-];
-const META={};FAMS.forEach(f=>f.tools.forEach(([k,n,d])=>META[k]={name:n,desc:d,c:f.c}));
-const icon=(k,c)=>`<span class="ic" style="--c:${c}">${ICONS[k]}</span>`;
-
-$('#tools').innerHTML=FAMS.map(f=>`<div class="fam" style="--c:${f.c}"><h2><i></i>${f.name}</h2><p>${f.desc}</p><div class="cards">${
-  f.tools.map(([k,n,d])=>`<a class="tc" href="#${k}" style="--c:${f.c}">${icon(k,f.c)}<b>${n}</b><span>${d}</span></a>`).join('')}</div></div>`).join('');
-$('#tabs').innerHTML=FAMS.flatMap(f=>f.tools.map(([k,n])=>`<a href="#${k}" style="--c:${f.c}"><i></i>${n}</a>`)).join('');
-$('#drop').innerHTML=`${ICONS.upload}<b>把 PDF 拖到这里，或点这里选择</b><span>点页面上的任意一行字就能改；改完页面会按导出结果重画</span>`;
-$('#drop').style.setProperty('--c','var(--red)');
-
-const PANELS={
-  merge:`<p class="hint">用 ↑ ↓ 调整顺序，最上面的在最前。</p>`,
-  split:`<div class="seg"><label><input type="radio" name="smode" value="ranges" checked> 按页码范围</label><label><input type="radio" name="smode" value="every"> 每 N 页一个文件</label><label><input type="radio" name="smode" value="each"> 每页一个文件</label></div>
-    <label id="sv-ranges">页码范围，每组一个文件<input type="text" id="s-ranges" placeholder="例如 1-3, 4-6, 7-" autocomplete="off"></label>
-    <label id="sv-every" hidden>每个文件几页<input type="number" id="s-every" value="2" min="1"></label>`,
-  organize:`<p class="hint" id="org-sum">拖动缩略图排序；← → 移动，↺ ↻ 旋转，删除后可恢复。</p>`,
-  compress:`<div class="seg"><label><input type="radio" name="clevel" value="light"> 轻度<small>图片不变</small></label><label><input type="radio" name="clevel" value="medium" checked> 标准<small>图片 150 dpi</small></label><label><input type="radio" name="clevel" value="strong"> 强力<small>图片 96 dpi</small></label></div>`,
-  watermark:`<label>水印文字<input type="text" id="w-text" value="仅供内部使用"></label>
-    <div class="two"><label>字号<input type="number" id="w-size" value="56" min="8" max="300"></label><label>角度<input type="number" id="w-angle" value="45" min="-180" max="180"></label></div>
-    <label>不透明度 <span id="w-opv">20%</span><input type="range" id="w-op" min="5" max="100" value="20"></label>
-    <div class="two"><label>颜色<input type="color" id="w-color" value="#cf2d25"></label><label>页码<input type="text" id="w-pages" placeholder="全部"></label></div>
-    <label class="chk"><input type="checkbox" id="w-tile"> 平铺满整页</label>`,
-  numbers:`<label>格式<select id="n-fmt"><option value="{n}">1</option><option value="{n} / {total}" selected>1 / 10</option><option value="第 {n} 页">第 1 页</option><option value="第 {n} 页 / 共 {total} 页">第 1 页 / 共 10 页</option><option value="Page {n} of {total}">Page 1 of 10</option></select></label>
-    <label>位置<select id="n-pos"><option value="bottom-center" selected>底部居中</option><option value="bottom-right">底部右侧</option><option value="bottom-left">底部左侧</option><option value="top-center">顶部居中</option><option value="top-right">顶部右侧</option><option value="top-left">顶部左侧</option></select></label>
-    <div class="two"><label>字号<input type="number" id="n-size" value="10" min="6" max="40"></label><label>起始页码<input type="number" id="n-start" value="1" min="0"></label></div>
-    <label>离页边距离（pt）<input type="number" id="n-margin" value="28" min="6" max="120"></label>
-    <label class="chk"><input type="checkbox" id="n-skip"> 封面不加页码</label>`,
-  img2pdf:`<label>页面大小<select id="i-paper"><option value="fit">和图片一样大</option><option value="a4" selected>A4</option><option value="letter">Letter</option></select></label>
-    <label>页边距（pt）<input type="number" id="i-margin" value="24" min="0" max="144"></label><p class="hint">用 ↑ ↓ 调整图片顺序。</p>`,
-  pdf2img:`<div class="two"><label>格式<select id="p-fmt"><option value="png">PNG</option><option value="jpg">JPG</option></select></label>
-    <label>清晰度<select id="p-dpi"><option value="96">96 dpi</option><option value="150" selected>150 dpi</option><option value="300">300 dpi</option></select></label></div>
-    <label>页码<input type="text" id="p-pages" placeholder="全部，或 1-3, 5"></label>`,
-  text:`<label>页码<input type="text" id="x-pages" placeholder="全部，或 1-3, 5"></label><p class="hint">扫描件里的字是图片，提取不到。</p>`,
-  protect:`<label>打开密码<input type="password" id="k-user" autocomplete="new-password"></label>
-    <label>权限密码（可选）<input type="password" id="k-owner" autocomplete="new-password"></label>
-    <label class="chk"><input type="checkbox" id="k-print" checked> 允许打印</label><label class="chk"><input type="checkbox" id="k-copy"> 允许复制文字</label>`,
-  unlock:`<label>密码<input type="password" id="u-pw" autocomplete="off"></label><p class="hint">只用于你有权打开的文件。</p>`,
+const UI={
+  ccw:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9.5a5.5 5.5 0 1 1 1.6 3.9"/><path d="M4 5.5v4h4"/></svg>',
+  cw:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 9.5a5.5 5.5 0 1 0-1.6 3.9"/><path d="M16 5.5v4h-4"/></svg>',
+  del:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M8 6V4h4v2M6 6l.7 10h6.6L14 6"/></svg>',
+  undo:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5L3.5 8.5 7 12"/><path d="M4 8.5h8a4.5 4.5 0 0 1 0 9H9"/></svg>',
+  left:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"/></svg>',
+  right:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l6 6-6 6"/></svg>',
+  up:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l6-6 6 6"/></svg>',
+  down:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l6 6 6-6"/></svg>',
+  x:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>',
 };
-const RUNLBL={merge:'合并',split:'拆分',organize:'保存新顺序',compress:'压缩',watermark:'加水印',numbers:'加页码',img2pdf:'生成 PDF',pdf2img:'导出图片',text:'提取文字',protect:'加密',unlock:'解除密码'};
-const MULTI={merge:1,img2pdf:1},IMGT={img2pdf:1};
-$('#toolviews').innerHTML=Object.keys(PANELS).map(k=>{const m=META[k];return `<section class="view tool" data-view="${k}" hidden style="--c:${m.c}">
-  <div class="thead">${icon(k,m.c)}<div><h2>${m.name}</h2><p>${m.desc}</p></div></div>
-  <div class="tl"><div class="main"><div class="drop pick" tabindex="0" role="button">${ICONS.upload}<b>${IMGT[k]?'拖入图片，或点这里选择':MULTI[k]?'拖入多个 PDF，或点这里选择':'拖入一个 PDF，或点这里选择'}</b><span>${IMGT[k]?'JPG、PNG、GIF、BMP、TIFF':'文件只在你的浏览器里处理'}</span>
-    <input type="file" hidden ${MULTI[k]?'multiple':''} accept="${IMGT[k]?'.jpg,.jpeg,.png,.gif,.bmp,.tif,.tiff,image/*':'.pdf,application/pdf'}"></div>
-    <ul class="files"></ul>${k==='organize'?'<div class="ogrid" id="org-grid"></div>':''}</div>
-  <div class="panel"><h3>设置</h3>${PANELS[k]}<button class="btn primary run" disabled>${RUNLBL[k]}</button></div><div class="out"></div></div></section>`}).join('');
+const icon=(k,sz)=>`<span class="ic"${sz?` style="width:${sz}px;height:${sz}px"`:''}>${ICONS[k]}</span>`;
+$('#uplic').innerHTML=ICONS.upload;
 
 // ---------- 下载与提示 ----------
 let dl=null;
@@ -481,7 +486,7 @@ const chip=$('#chip'),chipTxt=$('#chiptxt'),prog=$('#prog');
 const setProg=p=>{prog.style.width=p+'%'};
 const engine=(async()=>{
   if(!window.loadPyodide)throw new Error('Python 运行环境没有加载成功');
-  chipTxt.textContent='engine: loading';setProg(6);
+  setProg(6);
   py=await Promise.race([loadPyodide({indexURL:new URL('py/',document.baseURI).href,stdLibURL:STDLIB_URL}),
     new Promise((_,no)=>setTimeout(()=>no(new Error('Python 运行环境加载超时')),120000))]);
   setProg(35);
@@ -495,55 +500,346 @@ const engine=(async()=>{
   const names=['pdf_edit','webapp','tools'];
   const src=await Promise.all(names.map(async f=>{const r=await fetch(f+'.txt',{cache:'no-cache'});if(!r.ok)throw new Error('缺少 '+f+'.txt');return r.text()}));
   names.forEach((n,i)=>py.FS.writeFile(`/home/pyodide/${n}.py`,src[i]));
-  py.FS.mkdirTree('/tmp/u');
+  py.FS.mkdirTree('/tmp/u');py.FS.mkdirTree('/tmp/work');
   py.runPython("import sys; sys.path.insert(0,'/home/pyodide')");
   W=py.pyimport('webapp');TL=py.pyimport('tools');
   setProg(100);setTimeout(()=>{prog.style.opacity=0},400);
   chip.classList.add('ok');chipTxt.textContent='engine: ready';
-  for(const v in TOOLS)renderFiles(v);
+  renderStage();
 })();
 engine.catch(e=>{chip.classList.add('err');chipTxt.textContent='engine: error';prog.style.opacity=0;toast('PDF 引擎加载失败：'+(e&&e.message||e)+'。请检查网络后刷新页面。')});
-async function ready(msg){if(W)return true;if(msg)msg('等 PDF 引擎准备好就开始…');try{await engine;return true}catch{return false}}
+async function ready(){if(W)return true;toast('PDF 引擎还在准备，好了就开始…');try{await engine;return true}catch{return false}}
 
 // ---------- 页面切换 ----------
-const VIEWS=['home','edit',...Object.keys(PANELS)];
 function route(){
-  let v=location.hash.slice(1);if(!VIEWS.includes(v))v='home';
+  let v=location.hash.slice(1);
+  if(!['home','work','edit'].includes(v)||(v!=='home'&&!D.vers.length))v='home';
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.dataset.view!==v);
-  document.body.classList.toggle('at-home',v==='home');
-  document.querySelectorAll('.tabs a').forEach(a=>{const on=a.getAttribute('href')==='#'+v;if(on){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'})}else a.removeAttribute('aria-current')});
-  document.title=(v==='home'?'':(META[v]?.name||'')+' · ')+'Edison 的 PDF 工具箱 '+VERSION;document.body.classList.toggle('in-edit',v==='edit');
-  if(location.hash==='#tools')requestAnimationFrame(()=>$('#tools').scrollIntoView({behavior:'smooth'}));
-  else scrollTo(0,0);
+  document.body.classList.toggle('at-home',v==='home');document.body.classList.toggle('in-edit',v==='edit');
+  $('#toast').classList.remove('on');
+  document.title=(v==='home'?'':(D.name+' · '))+'Edison 的 PDF 工具箱 '+VERSION;
+  scrollTo(0,0);
 }
-addEventListener('hashchange',()=>{$('#toast').classList.remove('on');route()});route();
-const curView=()=>document.querySelector('.view:not([hidden])');
+addEventListener('hashchange',route);
 
 // ====================================================================
-// 编辑文字
+// 第一步：上传
+// ====================================================================
+const IMG_RE=/\.(jpe?g|png|gif|bmp|tiff?)$/i;
+const isPdf=f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf';
+let uid=0;
+const STAGE={files:[],target:'home'};   // target: home = 新文档；add = 追加到当前文档
+const caps=[['edit','编辑文字','改 PDF 里的字'],['organize','整理页面','排序、旋转、删除'],['merge','合并','多个文件拼成一份'],['watermark','加水印','支持中文和平铺'],['numbers','加页码','页眉或页脚'],['compress','压缩','缩小图片和体积'],['images','图片与 PDF','照片变 PDF，页面变图片'],['split','拆分','按页码拆成多个文件'],['protect','加密','AES-256'],['unlock','解除密码','打开有密码的 PDF'],['text','提取文字','导出 .txt'],['download','导出','随时下载当前版本']];
+$('#capg').innerHTML=caps.map(([k,n,d])=>`<div class="cap">${icon(k)}<div>${n}<small>${d}</small></div></div>`).join('');
+
+function thumbURL(path,w=120){const png=`/tmp/th_${++uid}.png`;const m=JSON.parse(TL.preview(path,png,w));if(!m.length)return '';const u=URL.createObjectURL(new Blob([py.FS.readFile(png)],{type:'image/png'}));py.FS.unlink(png);return u}
+
+async function addToStage(list,target){
+  const files=[...list].filter(f=>isPdf(f)||IMG_RE.test(f.name));
+  if(!files.length){toast('请选择 PDF 或图片（JPG、PNG、GIF、BMP、TIFF）');return}
+  if(!await ready())return;
+  if(STAGE.target!==target){STAGE.files=[];STAGE.target=target}
+  for(const f of files){
+    const img=!isPdf(f),ext=(f.name.match(/\.[^.]+$/)||['.pdf'])[0].toLowerCase(),path=`/tmp/u/${++uid}${ext}`;
+    py.FS.writeFile(path,new Uint8Array(await f.arrayBuffer()));
+    const m={name:f.name,path,size:f.size,kind:img?'img':'pdf',pw:''};
+    if(img)m.thumb=URL.createObjectURL(f);
+    else{try{Object.assign(m,JSON.parse(TL.info(path)));if(!m.locked)m.thumb=thumbURL(path)}catch(e){m.bad=pyErr(e)}}
+    STAGE.files.push(m);
+  }
+  // 只有一个没密码的 PDF：直接开始
+  if(target==='home'&&STAGE.files.length===1&&STAGE.files[0].kind==='pdf'&&!STAGE.files[0].locked&&!STAGE.files[0].bad){startFromStage();return}
+  renderStage();
+}
+function stageEls(){return STAGE.target==='add'?{box:$('#addstage'),list:$('#addlist'),go:$('#addgo'),paper:$('#addpaperl')}:{box:$('#stage'),list:$('#stagelist'),go:$('#stagego'),paper:$('#stagepaper')}}
+function renderStage(){
+  if(STAGE.target==='add'&&!$('#addstage'))return;
+  const {box,list,go,paper}=stageEls(),fs=STAGE.files;
+  box.hidden=!fs.length;list.textContent='';
+  fs.forEach((m,i)=>{
+    const li=el('li');
+    if(fs.length>1)li.append(el('span','ord',String(i+1)));
+    const th=el('span','th');if(m.thumb)th.style.backgroundImage=`url("${m.thumb}")`;li.append(th);
+    const nm=el('span','nm');nm.append(el('b',null,m.name));
+    nm.append(el('em',m.bad?'warn':null,m.bad?'这个文件打不开：'+m.bad:m.kind==='img'?'图片，'+mb(m.size):(m.pages?m.pages+' 页，':'')+mb(m.size)+(m.locked?'，有密码':'')));li.append(nm);
+    if(fs.length>1){
+      const up=el('button','ib');up.innerHTML=UI.up;up.setAttribute('aria-label','上移');up.disabled=i===0;up.onclick=()=>{[fs[i-1],fs[i]]=[fs[i],fs[i-1]];renderStage()};
+      const dn=el('button','ib');dn.innerHTML=UI.down;dn.setAttribute('aria-label','下移');dn.disabled=i===fs.length-1;dn.onclick=()=>{[fs[i+1],fs[i]]=[fs[i],fs[i+1]];renderStage()};
+      li.append(up,dn);
+    }
+    const rm=el('button','ib');rm.innerHTML=UI.x;rm.setAttribute('aria-label','移除');rm.onclick=()=>{if(m.thumb)URL.revokeObjectURL(m.thumb);fs.splice(i,1);renderStage()};li.append(rm);
+    if(m.locked){const pw=el('div','pw');const inp=el('input');inp.type='password';inp.placeholder='这个 PDF 的密码';inp.value=m.pw;inp.autocomplete='off';inp.oninput=()=>{m.pw=inp.value;updGo()};const ic=el('span','ic');ic.style.cssText='width:22px;height:22px';ic.innerHTML=ICONS.unlock;pw.append(ic,inp);li.append(pw)}
+    list.append(li);
+  });
+  paper.hidden=!fs.some(m=>m.kind==='img');
+  const n=fs.length,imgs=fs.filter(m=>m.kind==='img').length;
+  if(STAGE.target==='home')$('#stagett').textContent=n>1?'文件顺序（会按这个顺序拼成一份）':'文件';
+  function updGo(){go.disabled=!W||!n||fs.some(m=>m.bad||(m.locked&&!m.pw));go.textContent=STAGE.target==='add'?`追加 ${n} 个文件`:n>1?`合成一份，开始处理`:imgs?'转成 PDF，开始处理':'开始处理'}
+  updGo();
+}
+async function combineStage(prefix){
+  const items=(prefix?[{path:CUR,kind:'pdf',name:D.name}]:[]).concat(STAGE.files.map(m=>({path:m.path,kind:m.kind,pw:m.pw,name:m.name})));
+  const paperSel=STAGE.target==='add'?$('#addpaper'):$('#paper');
+  const r=JSON.parse(TL.combine(JSON.stringify(items),paperSel.value,paperSel.value==='fit'?0:24,'doc.pdf'));
+  return py.FS.readFile(r.files[0].path);
+}
+async function startFromStage(){
+  const fs=STAGE.files;if(!fs.length)return;
+  const name=fs.length===1?base(fs[0].name):base(fs[0].name)+(fs.length>1?'-combined':'');
+  try{
+    const go=$('#stagego');go.disabled=true;go.textContent='正在准备…';await tick();
+    const bytes=await combineStage(false);
+    STAGE.files.forEach(m=>m.thumb&&URL.revokeObjectURL(m.thumb));STAGE.files=[];renderStage();
+    await startDoc(bytes,name,fs.length>1?`合成 ${fs.length} 个文件`:fs[0].kind==='img'?'图片转 PDF':fs[0].locked?'解除密码后打开':'上传');
+  }catch(e){toast(pyErr(e));renderStage()}
+}
+$('#stagego').onclick=startFromStage;
+const upl=$('#upl'),upfile=$('#upfile');
+upl.onclick=e=>{if(e.target.closest('#demo'))return;upfile.click()};
+upl.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();upfile.click()}};
+upfile.onchange=e=>{addToStage(e.target.files,'home');e.target.value=''};
+$('#demo').onclick=async e=>{e.stopPropagation();if(!await ready())return;W.make_demo();await startDoc(py.FS.readFile('/tmp/in.pdf'),'示例发票','上传')};
+document.addEventListener('dragover',e=>{e.preventDefault();const v=document.querySelector('.view:not([hidden])').dataset.view;if(v==='home')upl.classList.add('over')});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)upl.classList.remove('over')});
+document.addEventListener('drop',e=>{
+  if(e.target.closest&&e.target.closest('.card'))return;
+  e.preventDefault();upl.classList.remove('over');
+  const v=document.querySelector('.view:not([hidden])').dataset.view;
+  if(v==='home')addToStage(e.dataTransfer.files,'home');
+  else if(v==='work'){openTool('add');addToStage(e.dataTransfer.files,'add')}
+});
+
+// ====================================================================
+// 第二步：工作区（当前文档 + 版本 + 页面 + 工具）
+// ====================================================================
+const CUR='/tmp/work/cur.pdf';
+const D={name:'',vers:[],idx:-1,cards:[],urls:[],pages:0};
+function writeCur(){py.FS.writeFile(CUR,D.vers[D.idx].bytes)}
+async function startDoc(bytes,name,label){
+  D.name=name;D.vers=[{bytes,label}];D.idx=0;writeCur();
+  location.hash='#work';route();openTool(null);await loadPages(true);
+}
+function pushVersion(bytes,label){D.vers=D.vers.slice(0,D.idx+1);D.vers.push({bytes,label});D.idx++;writeCur()}
+async function gotoVersion(i){if(i<0||i>=D.vers.length||i===D.idx)return;D.idx=i;writeCur();await loadPages(true);toast(`回到第 ${i+1} 版：${D.vers[i].label}`)}
+$('#vundo').onclick=()=>pagesDirty()?resetPages():gotoVersion(D.idx-1);
+$('#vredo').onclick=()=>gotoVersion(D.idx+1);
+document.addEventListener('keydown',e=>{
+  const v=document.querySelector('.view:not([hidden])').dataset.view;if(v!=='work')return;
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)){e.preventDefault();e.shiftKey?$('#vredo').click():$('#vundo').click()}
+});
+function updBar(){
+  $('#docname').textContent=D.name+'.pdf';
+  $('#docver').textContent=`第 ${D.idx+1} 版，${D.vers[D.idx].label}`;
+  $('#vundo').disabled=D.idx===0&&!pagesDirty();$('#vredo').disabled=D.idx>=D.vers.length-1;
+  const h=$('#hist ol');if(h){h.textContent='';D.vers.forEach((v,i)=>{const li=el('li',i===D.idx?'cur':i>D.idx?'fut':null);const b=el('button');b.append(el('span',null,'v'+(i+1)),document.createTextNode(v.label));b.onclick=()=>gotoVersion(i);li.append(b);h.append(li)});}
+}
+async function loadPages(fresh){
+  D.urls.forEach(u=>URL.revokeObjectURL(u));D.urls=[];D.cards=[];
+  const meta=JSON.parse(TL.thumbs(CUR,170));D.pages=meta.length;
+  meta.forEach((_,i)=>{const u=URL.createObjectURL(new Blob([py.FS.readFile(`/tmp/th/${i}.png`)],{type:'image/png'}));D.urls.push(u);D.cards.push({src:i,rot:0,del:false,url:u})});
+  drawPages(fresh);updBar();
+}
+const pagesDirty=()=>D.cards.some((c,i)=>c.src!==i||c.rot||c.del);
+let dragFrom=-1;
+function drawPages(fresh){
+  const grid=$('#pgrid');const before=new Map([...grid.children].map(n=>[n.dataset.k,n.getBoundingClientRect()]));grid.textContent='';
+  grid.classList.toggle('fresh',!!fresh);
+  D.cards.forEach((c,i)=>{
+    const d=el('div','card'+(c.del?' del':''));d.draggable=true;d.dataset.k=c.src;d.style.setProperty('--i',Math.min(i,24));
+    const ct=el('div','ct');const im=el('img');im.alt=`第 ${c.src+1} 页`;im.src=c.url;im.draggable=false;im.style.transform=c.rot?`rotate(${c.rot}deg)${c.rot%180?' scale(.75)':''}`:'';ct.append(im);
+    const tb=el('div','tb');
+    const B=(k,lab,fn,dis)=>{const b=el('button');b.innerHTML=UI[k];b.setAttribute('aria-label',lab);b.title=lab;b.disabled=!!dis;b.onclick=e=>{e.stopPropagation();fn();drawPages();updPend()};tb.append(b)};
+    B('left','前移',()=>{[D.cards[i-1],D.cards[i]]=[D.cards[i],D.cards[i-1]]},i===0);
+    B('ccw','逆时针旋转',()=>{c.rot=(c.rot+270)%360});
+    B('cw','顺时针旋转',()=>{c.rot=(c.rot+90)%360});
+    B(c.del?'undo':'del',c.del?'恢复':'删除',()=>{c.del=!c.del});
+    B('right','后移',()=>{[D.cards[i+1],D.cards[i]]=[D.cards[i],D.cards[i+1]]},i===D.cards.length-1);
+    ct.append(tb);
+    const cap=el('div','pcap');cap.append(el('span',null,String(i+1)));
+    const ch=c.del?'将删除':c.rot?`旋转 ${c.rot}°`:c.src!==i?`原第 ${c.src+1} 页`:'';if(ch)cap.append(el('span','chg',ch));
+    d.append(ct,cap);
+    d.ondragstart=e=>{dragFrom=i;d.classList.add('drag');e.dataTransfer.effectAllowed='move'};
+    d.ondragend=()=>{d.classList.remove('drag');grid.querySelectorAll('.tgt').forEach(x=>x.classList.remove('tgt'))};
+    d.ondragover=e=>{if(dragFrom<0)return;e.preventDefault();e.stopPropagation();d.classList.add('tgt')};
+    d.ondragleave=()=>d.classList.remove('tgt');
+    d.ondrop=e=>{if(dragFrom<0)return;e.preventDefault();e.stopPropagation();const [c2]=D.cards.splice(dragFrom,1);D.cards.splice(i,0,c2);dragFrom=-1;drawPages();updPend()};
+    grid.append(d);
+  });
+  if(!fresh&&!calm.matches)for(const n of grid.children){const b=before.get(n.dataset.k);if(!b)continue;const a=n.getBoundingClientRect(),dx=b.left-a.left,dy=b.top-a.top;if(dx||dy)n.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'})}
+  const kept=D.cards.filter(c=>!c.del).length;
+  $('#pcount').textContent=`${kept} 页`;
+  updPend();
+}
+function updPend(){
+  const dirty=pagesDirty();$('#pend').hidden=!dirty;
+  if(dirty){const del=D.cards.filter(c=>c.del).length,rot=D.cards.filter(c=>c.rot&&!c.del).length,mv=D.cards.some((c,i)=>c.src!==i);
+    $('#pendtxt').textContent='页面调整：'+[mv&&'调整顺序',rot&&`旋转 ${rot} 页`,del&&`删除 ${del} 页`].filter(Boolean).join('，')}
+  updBar();
+}
+function resetPages(){D.cards.sort((a,b)=>a.src-b.src).forEach(c=>{c.rot=0;c.del=false});drawPages();updPend()}
+$('#pendrev').onclick=resetPages;
+$('#pendok').onclick=()=>commitPages(true);
+// 页面调整在做其他事之前自动应用
+async function commitPages(show){
+  if(!pagesDirty())return true;
+  const ops=D.cards.filter(c=>!c.del).map(c=>[c.src,c.rot]);
+  if(!ops.length){toast('至少要保留一页');return false}
+  const grid=$('#pgrid');grid.classList.add('scanning');await sleep(show?500:120);
+  try{const r=JSON.parse(TL.organize(CUR,JSON.stringify(ops),'doc.pdf'));pushVersion(py.FS.readFile(r.files[0].path),'整理页面');await loadPages(true);if(show)toast(`已应用页面调整，现在 ${D.pages} 页`)}
+  catch(e){toast(pyErr(e));return false}
+  finally{grid.classList.remove('scanning')}
+  return true;
+}
+
+// ---------- 工具面板 ----------
+const val=id=>$(id).value,num=(id,d)=>{const v=parseFloat($(id).value);return Number.isFinite(v)?v:d},chk=id=>$(id).checked;
+const OPS={
+  edit:{g:'p',n:'编辑文字',d:'点哪改哪，原文真正删除'},
+  watermark:{g:'p',n:'加水印',d:'半透明文字，支持中文',btn:'加水印',
+    form:`<label>水印文字<input type="text" id="w-text" value="仅供内部使用"></label>
+    <div class="two"><label>字号<input type="number" id="w-size" value="56" min="8" max="300"></label><label>角度<input type="number" id="w-angle" value="45" min="-180" max="180"></label></div>
+    <label>不透明度 <span id="w-opv">20%</span><input type="range" id="w-op" min="5" max="100" value="20"></label>
+    <div class="two"><label>颜色<input type="color" id="w-color" value="#d9382d"></label><label>页码<input type="text" id="w-pages" placeholder="全部"></label></div>
+    <label class="chk"><input type="checkbox" id="w-tile"> 平铺满整页</label>`,
+    run:()=>{if(!val('#w-text').trim())throw new Error('请填写水印文字');return TL.watermark(CUR,val('#w-text'),num('#w-size',56),num('#w-op',20)/100,num('#w-angle',45),val('#w-color'),val('#w-pages'),chk('#w-tile'),'doc.pdf')}},
+  numbers:{g:'p',n:'加页码',d:'页眉或页脚，多种格式',btn:'加页码',
+    form:`<label>格式<select id="n-fmt"><option value="{n}">1</option><option value="{n} / {total}" selected>1 / 10</option><option value="第 {n} 页">第 1 页</option><option value="第 {n} 页 / 共 {total} 页">第 1 页 / 共 10 页</option><option value="Page {n} of {total}">Page 1 of 10</option></select></label>
+    <label>位置<select id="n-pos"><option value="bottom-center" selected>底部居中</option><option value="bottom-right">底部右侧</option><option value="bottom-left">底部左侧</option><option value="top-center">顶部居中</option><option value="top-right">顶部右侧</option><option value="top-left">顶部左侧</option></select></label>
+    <div class="two"><label>字号<input type="number" id="n-size" value="10" min="6" max="40"></label><label>起始页码<input type="number" id="n-start" value="1" min="0"></label></div>
+    <label class="chk"><input type="checkbox" id="n-skip"> 封面不加页码</label>`,
+    run:()=>TL.page_numbers(CUR,val('#n-fmt'),val('#n-pos'),num('#n-size',10),num('#n-start',1),28,chk('#n-skip'),'#333333','doc.pdf')},
+  compress:{g:'p',n:'压缩',d:'缩小图片和体积',btn:'压缩',
+    form:`<div class="seg"><label><input type="radio" name="clevel" value="light"> 轻度<small>图片不变</small></label><label><input type="radio" name="clevel" value="medium" checked> 标准<small>150 dpi</small></label><label><input type="radio" name="clevel" value="strong"> 强力<small>96 dpi</small></label></div>`,
+    run:()=>TL.compress(CUR,document.querySelector('input[name=clevel]:checked').value,'doc.pdf')},
+  add:{g:'p',n:'追加文件',d:'把 PDF 或图片接在后面',
+    form:`<div class="upl" id="addupl" style="grid-template-columns:auto minmax(0,1fr);padding:14px 16px;gap:14px"><span class="ic" style="width:36px;height:36px">${ICONS.add}</span><span class="ut"><b style="font-size:15px">选择 PDF 或图片</b><span>会接在当前文档最后</span></span><input type="file" id="addfile" multiple accept=".pdf,application/pdf,.jpg,.jpeg,.png,.gif,.bmp,.tif,.tiff,image/*" hidden></div>
+    <div id="addstage" hidden><ul class="files" id="addlist"></ul><label id="addpaperl" hidden style="margin-top:10px">图片的页面大小<select id="addpaper"><option value="a4" selected>A4</option><option value="letter">Letter</option><option value="fit">和图片一样大</option></select></label><button class="btn primary run" id="addgo" style="margin-top:12px">追加</button></div>`},
+  download:{g:'e',n:'下载 PDF',d:'当前版本',btn:'下载 PDF',form:`<label>文件名<input type="text" id="d-name"></label>`},
+  protect:{g:'e',n:'加密下载',d:'AES-256 密码保护',btn:'加密并下载',
+    form:`<label>打开密码<input type="password" id="k-user" autocomplete="new-password"></label><label>权限密码（可选）<input type="password" id="k-owner" autocomplete="new-password"></label>
+    <label class="chk"><input type="checkbox" id="k-print" checked> 允许打印</label><label class="chk"><input type="checkbox" id="k-copy"> 允许复制文字</label>`,
+    run:()=>TL.protect(CUR,val('#k-user'),val('#k-owner'),chk('#k-print'),chk('#k-copy'),D.name+'-protected.pdf')},
+  split:{g:'e',n:'拆分',d:'拆成多个 PDF',btn:'拆分',
+    form:`<div class="seg"><label><input type="radio" name="smode" value="ranges" checked> 按页码范围</label><label><input type="radio" name="smode" value="every"> 每 N 页一个文件</label><label><input type="radio" name="smode" value="each"> 每页一个文件</label></div>
+    <label id="sv-ranges">页码范围，每组一个文件<input type="text" id="s-ranges" placeholder="例如 1-3, 4-6, 7-" autocomplete="off"></label><label id="sv-every" hidden>每个文件几页<input type="number" id="s-every" value="2" min="1"></label>`,
+    run:()=>{const m=document.querySelector('input[name=smode]:checked').value;return TL.split(CUR,m,m==='every'?val('#s-every'):val('#s-ranges'),D.name)}},
+  images:{g:'e',n:'导出图片',d:'PNG 或 JPG',btn:'导出图片',
+    form:`<div class="two"><label>格式<select id="p-fmt"><option value="png">PNG</option><option value="jpg">JPG</option></select></label><label>清晰度<select id="p-dpi"><option value="96">96 dpi</option><option value="150" selected>150 dpi</option><option value="300">300 dpi</option></select></label></div><label>页码<input type="text" id="p-pages" placeholder="全部，或 1-3, 5"></label>`,
+    run:()=>TL.pdf_to_images(CUR,val('#p-fmt'),num('#p-dpi',150),val('#p-pages'),D.name)},
+  text:{g:'e',n:'提取文字',d:'导出 .txt',btn:'提取文字',form:`<label>页码<input type="text" id="x-pages" placeholder="全部，或 1-3, 5"></label><p class="hint">扫描件里的字是图片，提取不到。</p>`,
+    run:()=>TL.extract_text(CUR,val('#x-pages'),D.name+'.txt')},
+};
+const OPICON={edit:'edit',watermark:'watermark',numbers:'numbers',compress:'compress',add:'add',download:'download',protect:'protect',split:'split',images:'images',text:'text'};
+function openTool(k){
+  const P=$('#tpanel');
+  if(!k){
+    const tile=k=>`<button class="tile" data-op="${k}">${icon(OPICON[k])}<span><b>${OPS[k].n}</b><small>${OPS[k].d}</small></span></button>`;
+    P.innerHTML=`<h3>处理（会生成新版本）</h3><div class="tiles">${Object.keys(OPS).filter(k=>OPS[k].g==='p').map(tile).join('')}</div>
+      <h3>导出</h3><div class="tiles">${Object.keys(OPS).filter(k=>OPS[k].g==='e').map(tile).join('')}</div>
+      <div class="hist" id="hist"><h3>版本</h3><ol></ol></div>`;
+    P.querySelectorAll('.tile').forEach(b=>b.onclick=()=>b.dataset.op==='edit'?openEditor():openTool(b.dataset.op));
+    updBar();return;
+  }
+  const o=OPS[k];
+  P.innerHTML=`<div class="tform"><button class="back" id="tback">${UI.left.replace('viewBox','width="15" height="15" viewBox')}全部操作</button>
+    <div class="tt">${icon(OPICON[k])}<div><b>${o.n}</b><small>${o.d}</small></div></div>
+    <div class="fbody">${o.form||''}${o.btn?`<button class="btn primary run" id="trun">${o.btn}</button>`:''}</div><div class="out" id="tout"></div></div>`;
+  $('#tback').onclick=()=>openTool(null);
+  if(k==='download')$('#d-name').value=D.name+'.pdf';
+  if(k==='watermark')$('#w-op').oninput=e=>{$('#w-opv').textContent=e.target.value+'%'};
+  if(k==='split')document.querySelectorAll('input[name=smode]').forEach(r=>r.onchange=()=>{const m=document.querySelector('input[name=smode]:checked').value;$('#sv-ranges').hidden=m!=='ranges';$('#sv-every').hidden=m!=='every'});
+  if(k==='add'){STAGE.target='add';STAGE.files=[];const u=$('#addupl'),f=$('#addfile');u.onclick=()=>f.click();f.onchange=e=>{addToStage(e.target.files,'add');e.target.value=''};$('#addgo').onclick=runAdd;renderStage()}
+  if($('#trun'))$('#trun').onclick=()=>k==='download'?runDownload():o.g==='p'?runProcess(k):runExport(k);
+  if(matchMedia('(max-width: 900px)').matches)P.scrollIntoView({block:'start',behavior:'smooth'});
+}
+function pipeline(){
+  const box=el('div','pipe'),stk=el('div','stack');
+  D.urls.slice(0,3).forEach(u=>{const s=el('div','sh');s.style.backgroundImage=`url("${u}")`;stk.append(s)});
+  stk.append(el('div','beam'));
+  const ol=el('ol','steps'),lis=['准备','处理','写出结果'].map(t=>{const li=el('li',null,t);li.append(el('em'));ol.append(li);return li});
+  box.append(stk,ol);
+  return{el:box,step(i,ms){lis.forEach((li,j)=>li.className=j<i?'ok':j===i?'go':'');if(ms&&i>0)lis[i-1].querySelector('em').textContent=ms}};
+}
+async function withPipeline(fn){
+  const out=$('#tout'),run=$('#trun');if(run)run.disabled=true;
+  if(!await commitPages(false)){if(run)run.disabled=false;return}
+  const P=pipeline();out.replaceChildren(P.el);const grid=$('#pgrid');grid.classList.add('scanning');
+  try{
+    P.step(0);await sleep(380);P.step(1);await sleep(70);
+    const t1=performance.now();const res=JSON.parse(fn());const t2=performance.now();P.step(2,fmt(t2-t1));await sleep(50);
+    return await fnAfter(res,P,t1,t2);
+  }catch(e){const r=el('div','res bad');r.append(el('p','note',pyErr(e)));out.replaceChildren(r)}
+  finally{grid.classList.remove('scanning');if(run)run.disabled=false}
+}
+let fnAfter=null;
+async function runProcess(k){
+  fnAfter=async(res,P,t1,t2)=>{
+    const bytes=py.FS.readFile(res.files[0].path);pushVersion(bytes,OPS[k].n);
+    await loadPages(true);const t3=performance.now();P.step(3,fmt(t3-t2));await sleep(280);
+    const r=el('div','res'),note=el('p','note',(res.note||'完成')+`，已存为第 ${D.idx+1} 版`);note.append(el('span','mono',fmt(t3-t1)));r.append(note);
+    const row=el('div','rrow');const th=el('span','th');th.style.backgroundImage=`url("${D.urls[0]}")`;const nm=el('span','nm');nm.append(el('b',null,D.name+'.pdf'),el('em',null,`${D.pages} 页，${mb(bytes.length)}`));
+    const b=el('button','btn primary','下载');b.onclick=()=>download(D.name+'.pdf',bytes);row.append(th,nm,b);const rows=el('div','rows');rows.append(row);r.append(rows);
+    $('#tout').replaceChildren(r);toast(`${OPS[k].n}完成，第 ${D.idx+1} 版`,'下载',()=>download(D.name+'.pdf',bytes));
+  };
+  await withPipeline(OPS[k].run);
+}
+async function runExport(k){
+  fnAfter=async(res,P,t1,t2)=>{
+    const files=res.files.map((f,i)=>({name:f.name,size:f.size,bytes:py.FS.readFile(f.path),thumb:/\.(pdf|png|jpe?g)$/i.test(f.name)&&i<6?thumbURL(f.path,90):''}));
+    const zip=res.zip?{name:D.name+'-'+k+'.zip',size:res.zip.size,bytes:py.FS.readFile(res.zip.path),zip:true}:null;
+    const t3=performance.now();P.step(3,fmt(t3-t2));await sleep(280);
+    const r=el('div','res'),note=el('p','note',res.note||'完成');note.append(el('span','mono',fmt(t3-t1)));r.append(note);const rows=el('div','rows');r.append(rows);
+    const row=(f,primary,label)=>{const x=el('div','rrow');const th=el('span','th'+(f.zip?' zip':''),f.zip?'ZIP':null);if(f.thumb)th.style.backgroundImage=`url("${f.thumb}")`;
+      const nm=el('span','nm');nm.append(el('b',null,f.name),el('em',null,mb(f.size)));const b=el('button','btn'+(primary?' primary':''),label||'下载');b.onclick=()=>download(f.name,f.bytes);x.append(th,nm,b);rows.append(x)};
+    if(zip)row(zip,true,'全部下载');
+    files.slice(0,20).forEach(f=>row(f,!zip&&files.length===1));
+    if(files.length>20)rows.append(el('p','small',`另外 ${files.length-20} 个文件在 zip 里`));
+    $('#tout').replaceChildren(r);const first=zip||files[0];toast(`${OPS[k].n}完成：${res.note||''}`,zip?'全部下载':'下载',()=>download(first.name,first.bytes));
+  };
+  await withPipeline(OPS[k].run);
+}
+async function runDownload(){
+  if(!await commitPages(false))return;
+  let n=($('#d-name')?.value||D.name).trim()||D.name;if(!/\.pdf$/i.test(n))n+='.pdf';
+  await download(n,D.vers[D.idx].bytes);
+}
+$('#quickdl').onclick=async()=>{if(!await commitPages(false))return;download(D.name+'.pdf',D.vers[D.idx].bytes)};
+async function runAdd(){
+  const go=$('#addgo');go.disabled=true;
+  fnAfter=null;
+  if(!await commitPages(false)){go.disabled=false;return}
+  const P=pipeline();$('#tout').replaceChildren(P.el);const grid=$('#pgrid');grid.classList.add('scanning');
+  try{
+    P.step(0);await sleep(380);P.step(1);await sleep(70);
+    const n=STAGE.files.length,t1=performance.now();const bytes=await combineStage(true);const t2=performance.now();P.step(2,fmt(t2-t1));
+    pushVersion(bytes,`追加 ${n} 个文件`);STAGE.files.forEach(m=>m.thumb&&URL.revokeObjectURL(m.thumb));STAGE.files=[];renderStage();
+    await loadPages(true);const t3=performance.now();P.step(3,fmt(t3-t2));await sleep(280);
+    const r=el('div','res'),note=el('p','note',`已追加，现在共 ${D.pages} 页，第 ${D.idx+1} 版`);note.append(el('span','mono',fmt(t3-t1)));r.append(note);$('#tout').replaceChildren(r);
+    toast(`已追加 ${n} 个文件`);
+  }catch(e){const r=el('div','res bad');r.append(el('p','note',pyErr(e)));$('#tout').replaceChildren(r)}
+  finally{grid.classList.remove('scanning');go.disabled=false}
+}
+
+// ====================================================================
+// 编辑文字（在当前版本上改，完成后存为新版本）
 // ====================================================================
 const S={name:'',pages:[],items:new Map(),edits:new Map(),hist:[],zoom:1,fontPath:'',dirty:new Set(),busy:false};
 const pagesEl=$('#pages');
-const FAM={sans:'Archivo,"Noto Sans SC",Arial,sans-serif',serif:'"Times New Roman","Noto Serif SC",serif',mono:'"Courier New","Noto Sans SC",monospace'};
+const FAM={sans:'Geist,"Noto Sans SC",Arial,sans-serif',serif:'"Times New Roman","Noto Serif SC",serif',mono:'"Courier New","Noto Sans SC",monospace'};
 const rgb=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
 const setStatus=t=>{$('#status').textContent=t};
-
+async function openEditor(){
+  if(!await commitPages(false))return;
+  py.FS.writeFile('/tmp/in.pdf',D.vers[D.idx].bytes);
+  location.hash='#edit';route();await openLoaded(D.name);
+}
 async function openLoaded(name){
   try{S.busy=true;setStatus('正在读取…');await tick();S.pages=JSON.parse(W.open_pdf())}
   catch(e){setStatus('无法打开：'+pyErr(e));toast('无法打开：'+pyErr(e));S.busy=false;return}
   Object.assign(S,{name,hist:[],dirty:new Set()});S.edits.clear();
-  $('#fname').textContent=name;$('#fsub').textContent=S.pages.length+' 页';document.body.classList.add('loaded');
-  for(const id of ['#zo','#zi','#export','#repl'])$(id).disabled=false;
+  $('#fname').textContent=name+'.pdf';$('#fsub').textContent=S.pages.length+' 页';
   const avail=pagesEl.clientWidth-40;S.zoom=Math.min(1.5,Math.max(.4,avail/S.pages[0][0]));
   await renderAll();S.busy=false;renderLog();
-}
-async function openFile(f){
-  if(!f)return;
-  if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){toast('请选择 PDF 文件');return}
-  if(S.busy)return;
-  const bytes=new Uint8Array(await f.arrayBuffer());
-  if(!await ready(setStatus))return;
-  py.FS.writeFile('/tmp/in.pdf',bytes);openLoaded(f.name);
 }
 async function renderAll(){
   pagesEl.querySelectorAll('.pg').forEach(n=>{URL.revokeObjectURL(n.querySelector('img').src);n.remove()});S.items.clear();
@@ -570,11 +866,7 @@ async function renderAll(){
   setStatus(`共 ${N} 页。点任意一行字就能改，Enter 确认，Esc 取消。`);
 }
 function setZoom(z){S.zoom=z;pagesEl.style.setProperty('--z',z);$('#zoom').textContent=Math.round(z*100)+'%'}
-function paint(it){
-  const e=it.el,v=S.edits.get(it.id);
-  e.textContent=v===undefined?it.str:v;e.style.color='';e.style.background='';e.style.width=it.w+'%';
-  e.classList.toggle('mod',v!==undefined);
-}
+function paint(it){const e=it.el,v=S.edits.get(it.id);e.textContent=v===undefined?it.str:v;e.style.color='';e.style.background='';e.style.width=it.w+'%';e.classList.toggle('mod',v!==undefined)}
 function setEdit(id,v,batch){
   const it=S.items.get(id),prev=S.edits.get(id),next=v===it.str?undefined:v;
   if(prev===next)return;
@@ -598,32 +890,12 @@ async function refresh(){
       img.src=URL.createObjectURL(new Blob([py.FS.readFile('/tmp/pv.png')],{type:'image/png'}));
       if(old!==img.dataset.orig)URL.revokeObjectURL(old);
       const pgEl=img.closest('.pg');pgEl.classList.remove('scanning');void pgEl.offsetWidth;pgEl.classList.add('scanning');
-      setStatus('页面上显示的就是导出后的样子。\n'+(log.trim().replace(/^\s+/gm,'')||'这一页已还原'));
+      setStatus('页面上显示的就是改好后的样子。\n'+(log.trim().replace(/^\s+/gm,'')||'这一页已还原'));
     }catch(e){setStatus('更新失败：'+pyErr(e))}
   }
 }
 const phone=matchMedia('(max-width: 900px)');
-pagesEl.addEventListener('click',e=>{
-  if(e.target.closest('#drop')){$('#file').click();return}
-  const t=e.target.closest('.t');if(!t||t.isContentEditable)return;
-  const it=S.items.get(t.dataset.id);if(phone.matches)phoneEdit(it);else startEdit(it)});
-// 手机：在底部弹出的大输入框里改
-let mItem=null;
-function phoneEdit(it){
-  mItem=it;$('#medit-o').textContent=it.str;$('#medit-v').value=S.edits.get(it.id)??it.str;$('#medit-r').hidden=!S.edits.has(it.id);
-  $('#medit').classList.add('on');it.el.classList.add('ed');
-  setTimeout(()=>{const ta=$('#medit-v');ta.focus();ta.select()},60);
-}
-function closePhoneEdit(save,value){
-  const it=mItem;if(!it)return;mItem=null;$('#medit').classList.remove('on');it.el.classList.remove('ed');$('#medit-v').blur();
-  if(save){const batch=[];setEdit(it.id,value.replace(/\s*\n\s*/g,' '),batch);if(batch.length){S.hist.push(batch);paint(it);changed()}}
-}
-$('#medit-ok').onclick=()=>closePhoneEdit(true,$('#medit-v').value);
-$('#medit-c').onclick=()=>closePhoneEdit(false);
-$('#medit-r').onclick=()=>closePhoneEdit(true,mItem.str);
-$('#medit').onclick=e=>{if(e.target.id==='medit')closePhoneEdit(false)};
-$('#medit-v').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();closePhoneEdit(true,e.target.value)}else if(e.key==='Escape')closePhoneEdit(false)};
-$('#drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}};
+pagesEl.addEventListener('click',e=>{const t=e.target.closest('.t');if(!t||t.isContentEditable)return;const it=S.items.get(t.dataset.id);if(phone.matches)phoneEdit(it);else startEdit(it)});
 function startEdit(it){
   const e=it.el;
   e.classList.add('ed');e.style.color=rgb(it.color);e.style.background=rgb(it.bg);e.style.width='';
@@ -640,10 +912,25 @@ function startEdit(it){
   const onKey=k=>{if(k.key==='Enter'){k.preventDefault();e.blur()}else if(k.key==='Escape'){k.preventDefault();done(false);e.blur()}};
   e.addEventListener('blur',onBlur);e.addEventListener('keydown',onKey);
 }
+let mItem=null;
+function phoneEdit(it){
+  mItem=it;$('#medit-o').textContent=it.str;$('#medit-v').value=S.edits.get(it.id)??it.str;$('#medit-r').hidden=!S.edits.has(it.id);
+  $('#medit').classList.add('on');it.el.classList.add('ed');
+  setTimeout(()=>{const ta=$('#medit-v');ta.focus();ta.select()},60);
+}
+function closePhoneEdit(save,value){
+  const it=mItem;if(!it)return;mItem=null;$('#medit').classList.remove('on');it.el.classList.remove('ed');$('#medit-v').blur();
+  if(save){const batch=[];setEdit(it.id,value.replace(/\s*\n\s*/g,' '),batch);if(batch.length){S.hist.push(batch);paint(it);changed()}}
+}
+$('#medit-ok').onclick=()=>closePhoneEdit(true,$('#medit-v').value);
+$('#medit-c').onclick=()=>closePhoneEdit(false);
+$('#medit-r').onclick=()=>closePhoneEdit(true,mItem.str);
+$('#medit').onclick=e=>{if(e.target.id==='medit')closePhoneEdit(false)};
+$('#medit-v').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();closePhoneEdit(true,e.target.value)}else if(e.key==='Escape')closePhoneEdit(false)};
 function renderLog(){
   const list=$('#log');list.textContent='';
   const ids=[...S.edits.keys()].sort((a,b)=>{const A=S.items.get(a),B=S.items.get(b);return A.n-B.n||A.i-B.i});
-  $('#count').textContent=String(ids.length);$('#sheetsum').textContent=ids.length?`${ids.length} 处修改`:(S.pages.length?'点任意一行字开始修改':'还没有打开文件');
+  $('#count').textContent=String(ids.length);$('#sheetsum').textContent=ids.length?`${ids.length} 处修改`:'点任意一行字开始修改';
   $('#undo').disabled=!S.hist.length;
   for(const id of ids){
     const it=S.items.get(id),v=S.edits.get(id),li=el('li');
@@ -660,7 +947,7 @@ function undo(){
 }
 $('#undo').onclick=undo;
 $('#sheeth').onclick=()=>{const o=$('#side').classList.toggle('open');$('#sheeth').setAttribute('aria-expanded',o);$('#sheetact').textContent=o?'收起':'展开'};
-document.addEventListener('keydown',e=>{if(curView().dataset.view==='edit'&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey&&!document.activeElement?.isContentEditable&&!/INPUT|SELECT/.test(document.activeElement?.tagName)){e.preventDefault();undo()}});
+document.addEventListener('keydown',e=>{if(document.body.classList.contains('in-edit')&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey&&!document.activeElement?.isContentEditable&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)){e.preventDefault();undo()}});
 $('#repl').onclick=()=>{
   const f=$('#find').value,r=$('#rep').value;if(!f)return;const batch=[];let hits=0;
   for(const it of S.items.values()){const cur=S.edits.get(it.id)??it.str;if(cur.includes(f)){hits+=cur.split(f).length-1;setEdit(it.id,cur.split(f).join(r),batch);paint(it)}}
@@ -671,195 +958,28 @@ $('#fit').onchange=markAll;
 $('#marks').onchange=e=>document.body.classList.toggle('hidemarks',!e.target.checked);
 $('#zi').onclick=()=>setZoom(Math.min(4,S.zoom*1.2));
 $('#zo').onclick=()=>setZoom(Math.max(.3,S.zoom/1.2));
+$('#eback').onclick=()=>{if(S.edits.size)toast(`放弃了 ${S.edits.size} 处修改`);location.hash='#work'};
 $('#export').onclick=async()=>{
+  if(!S.edits.size){location.hash='#work';return}
   const btn=$('#export');btn.disabled=true;
   try{
-    setStatus('正在生成新的 PDF…');await tick();
+    setStatus('正在写入修改…');await tick();
     const r=JSON.parse(W.build(JSON.stringify(allChanges()),S.fontPath,$('#fit').checked));
-    const fn=base(S.name)+'-edited.pdf';
-    await saveFile(fn,py.FS.readFile('/tmp/out.pdf'));
-    setStatus(`已导出 ${fn}（${r.n} 处修改）`);toast(`已导出 ${fn}`);
-  }catch(er){const m=er&&er.code?saveMsg(er):'导出失败：'+pyErr(er);setStatus(m);toast(m)}
+    pushVersion(py.FS.readFile('/tmp/out.pdf'),`编辑文字 ${r.n} 处`);
+    location.hash='#work';await loadPages(true);toast(`已改 ${r.n} 处文字，第 ${D.idx+1} 版`);
+  }catch(er){const m='写入失败：'+pyErr(er);setStatus(m);toast(m)}
   finally{btn.disabled=false}
 };
-$('#file').onchange=e=>{openFile(e.target.files[0]);e.target.value=''};
 $('#fontf').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
-  if(!await ready(setStatus))return;
   const ext=/\.otf$/i.test(f.name)?'otf':'ttf',path='/tmp/userfont.'+ext;
   py.FS.writeFile(path,new Uint8Array(await f.arrayBuffer()));
   try{py.runPython(`import pymupdf; pymupdf.Font(fontfile='${path}')`)}catch{setStatus('这个字体文件读不了，换一个试试');return}
   S.fontPath=path;$('#fontinfo').textContent=`正在使用：${f.name}（原字体缺字时用它）。`;
   setStatus('字体已加载');markAll();
 };
-$('#demo').onclick=async()=>{
-  if(S.busy)return;
-  if(!await ready(setStatus))return;
-  W.make_demo();await openLoaded('示例发票.pdf');
-  setStatus('示例已打开。试试把「Acme Robotics」替换成别的公司名。');
-};
 
-// ====================================================================
-// 其他工具
-// ====================================================================
-let uid=0;
-const IMG_RE=/\.(jpe?g|png|gif|bmp|tiff?)$/i;
-const val=id=>$(id).value,num=(id,d)=>{const v=parseFloat($(id).value);return Number.isFinite(v)?v:d},chk=id=>$(id).checked;
-const TOOLS={
-  merge:{min:2,run:f=>TL.merge(JSON.stringify(f.map(x=>x.path)),base(f[0].name)+'-merged.pdf')},
-  split:{run:f=>{const m=document.querySelector('input[name=smode]:checked').value;return TL.split(f[0].path,m,m==='every'?val('#s-every'):val('#s-ranges'),base(f[0].name))}},
-  organize:{run:f=>TL.organize(f[0].path,JSON.stringify(ORG.cards.filter(c=>!c.del).map(c=>[c.src,c.rot])),base(f[0].name)+'-organized.pdf')},
-  compress:{run:f=>TL.compress(f[0].path,document.querySelector('input[name=clevel]:checked').value,base(f[0].name)+'-compressed.pdf')},
-  watermark:{run:f=>{if(!val('#w-text').trim())throw new Error('请填写水印文字');return TL.watermark(f[0].path,val('#w-text'),num('#w-size',56),num('#w-op',20)/100,num('#w-angle',45),val('#w-color'),val('#w-pages'),chk('#w-tile'),base(f[0].name)+'-watermarked.pdf')}},
-  numbers:{run:f=>TL.page_numbers(f[0].path,val('#n-fmt'),val('#n-pos'),num('#n-size',10),num('#n-start',1),num('#n-margin',28),chk('#n-skip'),'#333333',base(f[0].name)+'-numbered.pdf')},
-  img2pdf:{run:f=>TL.images_to_pdf(JSON.stringify(f.map(x=>x.path)),val('#i-paper'),num('#i-margin',24),base(f[0].name)+'.pdf')},
-  pdf2img:{run:f=>TL.pdf_to_images(f[0].path,val('#p-fmt'),num('#p-dpi',150),val('#p-pages'),base(f[0].name))},
-  text:{run:f=>TL.extract_text(f[0].path,val('#x-pages'),base(f[0].name)+'.txt')},
-  protect:{run:f=>TL.protect(f[0].path,val('#k-user'),val('#k-owner'),chk('#k-print'),chk('#k-copy'),base(f[0].name)+'-protected.pdf')},
-  unlock:{allowLocked:true,run:f=>TL.unlock(f[0].path,val('#u-pw'),base(f[0].name)+'-unlocked.pdf')},
-};
-const ST={};for(const k in TOOLS)ST[k]={files:[]};
-const ORG={cards:[],urls:[]};
-function toolEls(v){const s=document.querySelector(`.tool[data-view="${v}"]`);return{s,pick:s.querySelector('.pick'),ul:s.querySelector('.files'),run:s.querySelector('.run'),out:s.querySelector('.out')}}
-function msg(v,text,kind){const {out}=toolEls(v);const r=el('div','res'+(kind?' '+kind:''));r.append(el('p','note',text));out.replaceChildren(r)}
-function thumbURL(path){const png=`/tmp/th_${++uid}.png`;const m=JSON.parse(TL.preview(path,png,160));if(!m.length)return '';const u=URL.createObjectURL(new Blob([py.FS.readFile(png)],{type:'image/png'}));py.FS.unlink(png);return u}
-
-async function addFiles(v,list){
-  const img=!!IMGT[v],multi=!!MULTI[v];
-  let files=[...list].filter(f=>img?IMG_RE.test(f.name):(/\.pdf$/i.test(f.name)||f.type==='application/pdf'));
-  if(!files.length){toast(img?'请选择图片文件（JPG、PNG、GIF、BMP、TIFF）':'请选择 PDF 文件');return}
-  if(!multi)files=files.slice(0,1);
-  if(!await ready(t=>msg(v,t,'busy')))return;
-  const st=ST[v];if(!multi){st.files.forEach(m=>m.thumb&&URL.revokeObjectURL(m.thumb));st.files=[]}
-  for(const f of files){
-    const ext=(f.name.match(/\.[^.]+$/)||['.pdf'])[0].toLowerCase(),path=`/tmp/u/${++uid}${ext}`;
-    py.FS.writeFile(path,new Uint8Array(await f.arrayBuffer()));
-    const m={name:f.name,path,size:f.size};
-    if(img)m.thumb=URL.createObjectURL(f);
-    else{try{Object.assign(m,JSON.parse(TL.info(path)));if(!m.locked)m.thumb=thumbURL(path)}catch(e){m.bad=pyErr(e)}}
-    st.files.push(m);
-  }
-  toolEls(v).out.textContent='';
-  if(v==='organize')loadOrganize();else renderFiles(v);
-}
-function renderFiles(v){
-  const {s,ul,run}=toolEls(v),st=ST[v],T=TOOLS[v];ul.textContent='';
-  s.querySelector('.main').classList.toggle('has',st.files.length>0);
-  st.files.forEach((m,i)=>{
-    const li=el('li');
-    if(st.files.length>1)li.append(el('span','ord',String(i+1)));
-    const th=el('span','th');if(m.thumb)th.style.backgroundImage=`url("${m.thumb}")`;li.append(th);
-    const nm=el('span','nm');nm.append(el('b',null,m.name));
-    const warn=m.bad?'这个文件打不开：'+m.bad:(m.locked&&!T.allowLocked)?'有密码，请先用「解除密码」':'';
-    nm.append(el('em',warn?'warn':null,warn||((m.pages?m.pages+' 页，':'')+mb(m.size)+(m.locked?'，有密码':''))));li.append(nm);
-    if(st.files.length>1){
-      const up=el('button','ib','↑');up.setAttribute('aria-label','上移');up.disabled=i===0;up.onclick=()=>{[st.files[i-1],st.files[i]]=[st.files[i],st.files[i-1]];renderFiles(v)};
-      const dn=el('button','ib','↓');dn.setAttribute('aria-label','下移');dn.disabled=i===st.files.length-1;dn.onclick=()=>{[st.files[i+1],st.files[i]]=[st.files[i],st.files[i+1]];renderFiles(v)};
-      li.append(up,dn);
-    }
-    const rm=el('button','ib','移除');rm.onclick=()=>{if(m.thumb)URL.revokeObjectURL(m.thumb);st.files.splice(i,1);toolEls(v).out.textContent='';if(v==='organize')loadOrganize();else renderFiles(v)};
-    li.append(rm);ul.append(li);
-  });
-  const ok=st.files.filter(m=>!m.bad&&(!m.locked||T.allowLocked));
-  run.disabled=!W||ok.length<(T.min||1)||ok.length!==st.files.length||(v==='organize'&&!ORG.cards.some(c=>!c.del));
-}
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const fmt=ms=>ms<1000?Math.max(1,Math.round(ms))+' ms':(ms/1000).toFixed(2)+' s';
-function pipeline(files){
-  const box=el('div','pipe'),stk=el('div','stack');
-  for(const f of files.slice(0,3)){const s=el('div','sh');if(f.thumb)s.style.backgroundImage=`url("${f.thumb}")`;stk.append(s)}
-  stk.append(el('div','grid'),el('div','beam'));
-  const ol=el('ol','steps'),lis=['准备文件','处理','写出结果'].map(t=>{const li=el('li',null,t);li.append(el('em'));ol.append(li);return li});
-  box.append(stk,ol);
-  return{el:box,step(i,ms){lis.forEach((li,j)=>li.className=j<i?'ok':j===i?'go':'');if(ms&&i>0)lis[i-1].querySelector('em').textContent=ms}};
-}
-async function runTool(v){
-  const {run,out}=toolEls(v),st=ST[v];
-  run.disabled=true;
-  const P=pipeline(st.files);out.replaceChildren(P.el);P.el.scrollIntoView({block:'nearest',behavior:'smooth'});
-  try{
-    P.step(0);await sleep(420);
-    P.step(1);await sleep(80);
-    const t1=performance.now();
-    const res=JSON.parse(TOOLS[v].run(st.files));
-    const t2=performance.now();P.step(2,fmt(t2-t1));await sleep(60);
-    // 结果立刻读进内存：下一次运行会清空输出目录
-    const files=res.files.map((f,i)=>({name:f.name,size:f.size,bytes:py.FS.readFile(f.path),thumb:/\.(pdf|png|jpe?g)$/i.test(f.name)&&i<8?thumbURL(f.path):''}));
-    const zip=res.zip?{name:base(st.files[0].name)+'-'+v+'.zip',size:res.zip.size,bytes:py.FS.readFile(res.zip.path),zip:true}:null;
-    const t3=performance.now();P.step(3,fmt(t3-t2));await sleep(380);
-    const r=el('div','res'),note=el('p','note',res.note||'完成');note.append(el('span','mono',fmt(t3-t1)));r.append(note);
-    const rows=el('div','rows');r.append(rows);
-    const row=(f,primary,label)=>{
-      const x=el('div','rrow');const th=el('span','th'+(f.zip?' zip':''),f.zip?'ZIP':null);if(f.thumb)th.style.backgroundImage=`url("${f.thumb}")`;
-      const nm=el('span','nm');nm.append(el('b',null,f.name),el('em',null,mb(f.size)));
-      const b=el('button','btn'+(primary?' primary':''),label||'下载');b.onclick=()=>download(f.name,f.bytes);
-      x.append(th,nm,b);
-      if(/\.pdf$/i.test(f.name)){const e=el('button','btn','在编辑器里打开');e.onclick=async()=>{py.FS.writeFile('/tmp/in.pdf',f.bytes);location.hash='#edit';await openLoaded(f.name)};x.append(e)}
-      rows.append(x);
-    };
-    if(zip)row(zip,true,'全部下载');
-    files.slice(0,30).forEach(f=>row(f,!zip&&files.length===1));
-    if(files.length>30)rows.append(el('p','small',`另外 ${files.length-30} 个文件在 zip 里`));
-    out.replaceChildren(r);
-    const first=zip||files[0];toast(META[v].name+'完成：'+(res.note||''),zip?'全部下载':'下载',()=>download(first.name,first.bytes));
-  }catch(e){msg(v,pyErr(e),'bad')}
-  finally{renderFiles(v)}
-}
-for(const v in TOOLS){
-  const {pick,run}=toolEls(v),inp=pick.querySelector('input[type=file]');
-  inp.onchange=e=>{addFiles(v,e.target.files);e.target.value=''};
-  pick.onclick=e=>{if(e.target!==inp)inp.click()};
-  pick.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
-  run.onclick=()=>runTool(v);
-}
-document.addEventListener('dragover',e=>{e.preventDefault();const d=curView().querySelector('.drop');if(d)d.classList.add('over')});
-document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))});
-document.addEventListener('drop',e=>{
-  if(e.target.closest&&e.target.closest('.card'))return;
-  e.preventDefault();document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));
-  const v=curView().dataset.view;
-  if(v==='edit')openFile(e.dataTransfer.files[0]);
-  else if(v==='home'){const f=e.dataTransfer.files[0];if(f&&/\.pdf$/i.test(f.name)){location.hash='#edit';openFile(f)}}
-  else addFiles(v,e.dataTransfer.files);
-});
-document.querySelectorAll('input[name=smode]').forEach(r=>r.onchange=()=>{const m=document.querySelector('input[name=smode]:checked').value;$('#sv-ranges').hidden=m!=='ranges';$('#sv-every').hidden=m!=='every'});
-$('#w-op').oninput=e=>{$('#w-opv').textContent=e.target.value+'%'};
-
-// 整理页面
-function loadOrganize(){
-  const grid=$('#org-grid');ORG.urls.forEach(u=>URL.revokeObjectURL(u));ORG.urls=[];ORG.cards=[];grid.textContent='';
-  const m=ST.organize.files[0];
-  if(m&&!m.bad&&!m.locked){
-    const meta=JSON.parse(TL.thumbs(m.path,180));
-    meta.forEach((_,i)=>{const u=URL.createObjectURL(new Blob([py.FS.readFile(`/tmp/th/${i}.png`)],{type:'image/png'}));ORG.urls.push(u);ORG.cards.push({src:i,rot:0,del:false,url:u})});
-  }
-  drawOrganize();
-}
-let dragFrom=-1;
-const calm=matchMedia('(prefers-reduced-motion: reduce)');
-function drawOrganize(){
-  const grid=$('#org-grid');const before=new Map([...grid.children].map(n=>[n.dataset.k,n.getBoundingClientRect()]));grid.textContent='';
-  ORG.cards.forEach((c,i)=>{
-    const d=el('div','card'+(c.del?' del':''));d.draggable=true;d.dataset.k=c.src;
-    d.innerHTML=`<div class="ct"><img alt="" src="${c.url}" style="transform:rotate(${c.rot}deg)${c.rot%180?' scale(.74)':''}"></div><div class="cap"><span>第 ${i+1} 位</span><span>原第 ${c.src+1} 页</span></div><div class="acts"><button class="ib" data-a="l" aria-label="前移">←</button><button class="ib" data-a="ccw" aria-label="逆时针旋转">↺</button><button class="ib" data-a="cw" aria-label="顺时针旋转">↻</button><button class="ib" data-a="del">${c.del?'恢复':'删除'}</button><button class="ib" data-a="r" aria-label="后移">→</button></div>`;
-    d.querySelector('[data-a=l]').disabled=i===0;d.querySelector('[data-a=r]').disabled=i===ORG.cards.length-1;
-    d.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;
-      if(a==='l')[ORG.cards[i-1],ORG.cards[i]]=[ORG.cards[i],ORG.cards[i-1]];
-      if(a==='r')[ORG.cards[i+1],ORG.cards[i]]=[ORG.cards[i],ORG.cards[i+1]];
-      if(a==='cw')c.rot=(c.rot+90)%360;if(a==='ccw')c.rot=(c.rot+270)%360;if(a==='del')c.del=!c.del;
-      drawOrganize()};
-    d.ondragstart=e=>{dragFrom=i;d.classList.add('drag');e.dataTransfer.effectAllowed='move'};
-    d.ondragend=()=>{d.classList.remove('drag');grid.querySelectorAll('.tgt').forEach(x=>x.classList.remove('tgt'))};
-    d.ondragover=e=>{if(dragFrom<0)return;e.preventDefault();e.stopPropagation();d.classList.add('tgt')};
-    d.ondragleave=()=>d.classList.remove('tgt');
-    d.ondrop=e=>{if(dragFrom<0)return;e.preventDefault();e.stopPropagation();const [c2]=ORG.cards.splice(dragFrom,1);ORG.cards.splice(i,0,c2);dragFrom=-1;drawOrganize()};
-    grid.append(d);
-  });
-  if(!calm.matches)for(const n of grid.children){const b=before.get(n.dataset.k);if(!b)continue;const a=n.getBoundingClientRect(),dx=b.left-a.left,dy=b.top-a.top;if(dx||dy)n.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'})}
-  const kept=ORG.cards.filter(c=>!c.del).length,rot=ORG.cards.filter(c=>c.rot&&!c.del).length,del=ORG.cards.length-kept;
-  $('#org-sum').textContent=ORG.cards.length?`保存后共 ${kept} 页`+(del?`，删除 ${del} 页`:'')+(rot?`，旋转 ${rot} 页`:'')+'。':'拖动缩略图排序；← → 移动，↺ ↻ 旋转，删除后可恢复。';
-  renderFiles('organize');
-}
+route();
 }
 </script>
 </body></html>
