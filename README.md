@@ -8,7 +8,7 @@
 
 1. 仓库保持公开。
 2. 打开仓库的 **Settings → Pages**，Source 选 **Deploy from a branch**，分支选 `main`，目录选 `/ (root)`，保存。
-3. 一两分钟后网站会出现在 `https://edisonccccc.github.io/pdf-toolbox/`。
+3. 一两分钟后网站会出现在 `https://edisonccccc.github.io/pdf_toolbox/`。
 
 根目录的 `.nojekyll` 让 GitHub 原样发布文件，不要删。GitHub Pages 每月有约 100 GB 的软性流量上限，每个新访客第一次要下载约 30 MB 引擎；访客多了可以换到下面的 Render。
 
