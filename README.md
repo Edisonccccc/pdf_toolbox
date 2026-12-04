@@ -1,4 +1,4 @@
-# PDF 工具箱 v1.0
+# Edison 的 PDF 工具箱 1.0
 
 *Provided by Edison*
 

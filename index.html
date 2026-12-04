@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PDF 工具箱</title>
-<meta name="description" content="PDF 工具箱 v1.0：在浏览器里编辑 PDF 文字、合并、拆分、整理页面、压缩、加水印和页码、图片与 PDF 互转、加密解密。文件不上传。Provided by Edison.">
+<title>Edison 的 PDF 工具箱 1.0</title>
+<meta name="description" content="Edison 的 PDF 工具箱 1.0：在浏览器里编辑 PDF 文字、合并、拆分、整理页面、压缩、加水印和页码、图片与 PDF 互转、加密解密。文件不上传。Provided by Edison.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -11,11 +11,11 @@
    PICTURE: a page being scanned, its text lines boxed one by one, one box turning red and rewritten
    COLOUR and TYPE: neutral graphite / white, one electric-blue signal, red only for edits; Geist + Noto Sans SC, Geist Mono for data
    LAYOUT: home = headline + scanner panel, tools in a quiet grid; tool pages = work column + settings panel */
-:root{color-scheme:light dark;
-  --bg:light-dark(#f4f5f7,#0d0f13);--panel:light-dark(#ffffff,#14171c);--panel2:light-dark(#f8f9fb,#191d23);--line:light-dark(#e1e4e9,#252a31);--line2:light-dark(#cfd4db,#323842);
+:root{color-scheme:light;
+  --bg:light-dark(#ffffff,#0d0f13);--panel:light-dark(#ffffff,#14171c);--panel2:light-dark(#f6f7f9,#191d23);--line:light-dark(#e1e4e9,#252a31);--line2:light-dark(#cfd4db,#323842);
   --ink:light-dark(#0d1015,#e7e9ec);--mute:light-dark(#5d6470,#8a919b);--acc:light-dark(#2563eb,#5b8cff);--ok:light-dark(#0d9488,#34d1b6);--red:light-dark(#d9382d,#ff6b5e);
   --accink:light-dark(#ffffff,#08101f);--glow:color-mix(in srgb,var(--acc) 35%,transparent);--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root,:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:120px}
 body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 Geist,"Noto Sans SC",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -51,16 +51,16 @@ button:disabled,.btn.off{opacity:.4;cursor:default;pointer-events:none}
 .tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--acc)}
 .tabs a i{display:none}
 .at-home .tabs{display:none}
-@media(max-width:600px){.top{position:static}.chip span{display:none}}
+@media(max-width:600px){.top{position:static}.chip span{display:none}.bar1{padding:10px 14px;gap:8px}.logo{font-size:15px}.tabs{padding:0 8px}}
 </style>
 <div id="prog"></div>
 <header class="top">
   <div class="bar1">
-    <a class="logo" href="#home" aria-label="PDF 工具箱首页">
+    <a class="logo" href="#home" aria-label="Edison 的 PDF 工具箱首页">
       <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6M19 3h6v6M25 19v6h-6M9 25H3v-6"/><path d="M8 14h12" stroke-width="2.4"/></svg>
-      PDF 工具箱
+      <span>Edison 的 PDF 工具箱</span>
     </a>
-    <span class="ver">v1.0</span>
+    <span class="ver">1.0</span>
     <span class="chip" id="chip" role="status"><i></i><span id="chiptxt">engine: loading</span></span>
   </div>
   <nav class="tabs" aria-label="工具" id="tabs"></nav>
@@ -77,18 +77,19 @@ button:disabled,.btn.off{opacity:.4;cursor:default;pointer-events:none}
 .specs{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:6px 28px;margin:34px 0 0;padding:20px 0 0;border-top:1px solid var(--line);list-style:none}
 .specs b{display:block;font:500 13px var(--mono);color:var(--ink)}
 .specs span{font-size:13px;color:var(--mute)}
-.scan{position:relative;aspect-ratio:1/1;max-height:560px;width:100%;border-radius:14px;background:#0f1217;border:1px solid #252a31;overflow:hidden;
-  background-image:radial-gradient(#ffffff14 1px,transparent 1px);background-size:18px 18px}
+.scan{position:relative;aspect-ratio:1/1;max-height:560px;width:100%;border-radius:14px;background:#f5f7fa;border:1px solid var(--line);overflow:hidden;
+  background-image:radial-gradient(#0d10151a 1px,transparent 1px);background-size:18px 18px}
 .scan svg{position:absolute;inset:0;width:100%;height:100%}
-.sbox{fill:none;stroke:#5b8cff;stroke-width:1.2;opacity:0;animation:box .3s forwards}
-.sbox.e{stroke:#ff6b5e}
+.sbox{fill:none;stroke:#2563eb;stroke-width:1.2;opacity:0;animation:box .3s forwards}
+.sbox.e{stroke:#d9382d}
 .sline{opacity:1}.sline.go{animation:gone .25s 2.45s forwards}
 .snew{opacity:0;animation:fade .35s 2.6s forwards}
 .beamr{animation:sweep 2.2s .3s cubic-bezier(.45,0,.55,1) both}
 @keyframes box{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
 @keyframes gone{to{opacity:0}}@keyframes fade{to{opacity:1}}
 @keyframes sweep{from{transform:translateY(-60px);opacity:1}92%{opacity:1}to{transform:translateY(470px);opacity:0}}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.scan{max-width:520px}.specs{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.scan{max-width:520px;margin:0 auto}.specs{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.home{padding:28px 16px 8px}.hero p{font-size:16px}.hero .cta .btn{flex:1}.tools{padding:16px 16px 48px}.fin{padding:20px 16px 28px}.fin nav{margin-inline-start:0}}
 </style>
 <section class="view home" data-view="home">
   <div class="hero">
@@ -104,8 +105,8 @@ button:disabled,.btn.off{opacity:.4;cursor:default;pointer-events:none}
     </div>
     <div class="scan" aria-hidden="true">
       <svg viewBox="0 0 400 400">
-        <defs><linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8cff" stop-opacity="0"/><stop offset=".85" stop-color="#5b8cff" stop-opacity=".22"/><stop offset="1" stop-color="#9dbaff" stop-opacity=".9"/></linearGradient></defs>
-        <rect x="88" y="44" width="224" height="312" rx="3" fill="#f3f4f6"/>
+        <defs><filter id="psh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0d1015" flood-opacity=".14"/></filter><linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8cff" stop-opacity="0"/><stop offset=".85" stop-color="#2563eb" stop-opacity=".14"/><stop offset="1" stop-color="#2563eb" stop-opacity=".85"/></linearGradient></defs>
+        <rect x="88" y="44" width="224" height="312" rx="3" fill="#ffffff" filter="url(#psh)"/>
         <g fill="#c9ced6"><rect x="112" y="72" width="104" height="11" rx="1.5" fill="#1d2129"/>
           <rect x="112" y="100" width="176" height="6" rx="1"/><rect x="112" y="114" width="160" height="6" rx="1"/><rect x="112" y="128" width="170" height="6" rx="1"/>
           <rect class="sline go" x="112" y="152" width="120" height="6" rx="1"/>
@@ -121,7 +122,7 @@ button:disabled,.btn.off{opacity:.4;cursor:default;pointer-events:none}
           <rect class="sbox" x="108" y="216" width="184" height="84" rx="2" style="animation-delay:1.7s"/>
           <rect class="sbox" x="108" y="310" width="184" height="14" rx="2" style="animation-delay:2s"/>
         </g>
-        <g class="beamr"><rect x="60" y="-30" width="280" height="60" fill="url(#bm)"/><rect x="60" y="29" width="280" height="1.5" fill="#bcd0ff"/></g>
+        <g class="beamr"><rect x="60" y="-30" width="280" height="60" fill="url(#bm)"/><rect x="60" y="29" width="280" height="1.5" fill="#2563eb"/></g>
       </svg>
     </div>
   </div>
@@ -187,7 +188,21 @@ input[type=text]:focus,input[type=password]:focus,input[type=number]:focus,selec
 .chk{display:flex;gap:10px;align-items:center;font-size:14.5px;min-height:34px;cursor:pointer}
 .chk input{width:16px;height:16px;accent-color:var(--acc)}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}}
-@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}aside.side{position:static;max-height:none;border-left:0;border-top:1px solid var(--line)}}
+.sheeth{display:none}
+@media(max-width:900px){
+  .work{grid-template-columns:minmax(0,1fr);min-height:0}
+  .ebar{position:sticky;top:0;z-index:8;flex-wrap:nowrap;overflow-x:auto;padding:8px 12px;gap:6px;scrollbar-width:none}
+  .ebar::-webkit-scrollbar{display:none}
+  .ebar .fn{display:none}.ebar .btn,.ebar .grp{flex:none}.ebar .btn{min-height:40px;padding:0 12px;font-size:14px}
+  #pages{padding:24px 10px 120px;gap:30px}
+  .edrop{margin:4vh auto;min-height:220px}
+  aside.side{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:15;max-height:74vh;padding:0 16px calc(20px + env(safe-area-inset-bottom));gap:18px;border-left:0;border-top:1px solid var(--line2);border-radius:16px 16px 0 0;box-shadow:0 -12px 36px -16px rgba(13,16,21,.3);transform:translateY(calc(100% - 62px - env(safe-area-inset-bottom)));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+  aside.side.open{transform:none}
+  .sheeth{display:flex;position:sticky;top:0;z-index:1;align-items:center;gap:10px;margin:0 -16px;padding:18px 16px 12px;min-height:62px;width:calc(100% + 32px);border:0;background:var(--panel);font-size:14.5px;cursor:pointer;text-align:start}
+  .sheeth .grab{position:absolute;top:7px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--line2)}
+  .sheeth b{flex:1;font-weight:600}.sheeth #sheetact{font:500 12.5px var(--mono);color:var(--acc)}
+  .in-edit #toast{bottom:76px}
+}
 </style>
 <section class="view" data-view="edit" id="v-edit" hidden>
   <div class="ebar">
@@ -200,7 +215,8 @@ input[type=text]:focus,input[type=password]:focus,input[type=number]:focus,selec
   </div>
   <div class="work">
     <div id="pages"><div class="drop edrop" id="drop" tabindex="0" role="button"></div></div>
-    <aside class="side">
+    <aside class="side" id="side">
+      <button class="sheeth" id="sheeth" aria-expanded="false" aria-controls="side"><span class="grab"></span><b id="sheetsum">还没有修改</b><span id="sheetact">展开</span></button>
       <p id="status" role="status">打开一个 PDF，或点「用示例试试」</p>
       <div>
         <h3>修改记录 <span class="mono" id="count">0</span></h3>
@@ -231,7 +247,8 @@ input[type=text]:focus,input[type=password]:focus,input[type=number]:focus,selec
 .thead .ic{width:46px;height:46px;border-radius:10px;color:var(--acc)}.thead .ic svg{width:24px;height:24px}
 .thead h2{margin:0;font-size:clamp(24px,2.6vw,30px);font-weight:600;line-height:1.1;letter-spacing:-.02em}
 .thead p{margin:3px 0 0;color:var(--mute);font-size:14.5px;max-width:60ch}
-.tl{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.tl{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"main panel" "out panel";gap:20px 24px;align-items:start}
+.tl>.main{grid-area:main}.tl>.panel{grid-area:panel}.tl>.out{grid-area:out;margin:0}
 .panel{position:sticky;top:112px;padding:20px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:16px}
 .panel label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--mute)}
 .panel .chk{flex-direction:row;color:var(--ink)}
@@ -252,7 +269,8 @@ input[type=range]{accent-color:var(--acc);min-height:28px;width:100%}
 .drop b{font-size:16px;font-weight:600}.drop span{color:var(--mute);font-size:13.5px}
 .edrop{margin:6vh auto;max-width:600px;width:100%;min-height:280px}
 .has .drop{min-height:0;flex-direction:row;padding:12px 16px;gap:12px;justify-content:flex-start;text-align:start}
-.has .drop svg{width:24px;height:24px}.has .drop b{font-size:14.5px}
+.has .drop svg{width:24px;height:24px;flex:none}.has .drop b{font-size:14.5px}
+@media(max-width:600px){.has .drop span{display:none}}
 .files{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .files li{display:flex;align-items:center;gap:12px;padding:9px 10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;animation:rise .25s ease-out}
 .files .th{width:40px;height:52px;flex:none;border-radius:3px;background:#fff center/contain no-repeat;box-shadow:0 0 0 1px var(--line2)}
@@ -305,7 +323,9 @@ input[type=range]{accent-color:var(--acc);min-height:28px;width:100%}
 .card .cap{display:flex;justify-content:space-between;font:11.5px var(--mono);color:var(--mute)}
 .card .acts{display:flex;gap:4px}.card .acts .ib{flex:1;padding:0;min-width:0;min-height:32px}
 .card.del{opacity:.38}.card.del .ct{outline:1.5px solid var(--red)}
-@media(max-width:900px){.tl{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
+@media(max-width:900px){.tl{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "panel" "out";gap:14px}.panel{position:static;padding:16px}
+  .tool{padding:20px 14px 56px}.thead{margin-bottom:16px}.thead .ic{width:40px;height:40px}.drop{min-height:160px}.ogrid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+  .rrow .btn{flex:1 1 auto}}
 @media(max-width:480px){.pipe{grid-template-columns:minmax(0,1fr)}.stack{margin:4px auto 6px}}
 </style>
 <main id="toolviews"></main>
@@ -315,7 +335,7 @@ input[type=range]{accent-color:var(--acc);min-height:28px;width:100%}
 #toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 #toast::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);flex:none}
 #toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#toast button{border:1px solid var(--line2);border-radius:7px;min-height:32px;padding:0 12px;background:var(--panel2);color:inherit;font-weight:500;cursor:pointer}
+#toast button{flex:none;white-space:nowrap;border:1px solid var(--line2);border-radius:7px;min-height:32px;padding:0 12px;background:var(--panel2);color:inherit;font-weight:500;cursor:pointer}
 footer{border-top:1px solid var(--line)}
 .fin{max-width:1280px;margin:0 auto;padding:22px max(3vw,16px) 30px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;font-size:13px;color:var(--mute)}
 .fin .sig{color:var(--ink);font-weight:500}
@@ -323,9 +343,24 @@ footer{border-top:1px solid var(--line)}
 .fin nav{margin-inline-start:auto;display:flex;flex-wrap:wrap;gap:6px 18px}
 .fin a{text-decoration:none}.fin a:hover{color:var(--ink);text-decoration:underline}
 </style>
+<style>
+#medit{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;background:rgba(13,16,21,.32);opacity:0;pointer-events:none;transition:opacity .2s}
+#medit.on{opacity:1;pointer-events:auto}
+#medit .box{width:100%;background:var(--panel);border-radius:16px 16px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;transform:translateY(30px);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+#medit.on .box{transform:none}
+#medit .lbl{font-size:13px;color:var(--mute);margin:0}
+#medit .orig{margin:0;padding:10px 12px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);color:var(--mute);overflow-wrap:anywhere;font-size:15px}
+#medit textarea{width:100%;min-height:84px;padding:10px 12px;border:1px solid var(--acc);border-radius:8px;font:16px/1.5 inherit;font-family:inherit;resize:vertical;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent);outline:none}
+#medit .acts{display:flex;gap:10px}#medit .acts .btn{flex:1;min-height:46px}
+</style>
+<div id="medit" role="dialog" aria-modal="true" aria-labelledby="medit-t"><div class="box">
+  <p class="lbl" id="medit-t">原文</p><p class="orig" id="medit-o"></p>
+  <p class="lbl">改成</p><textarea id="medit-v" rows="3" enterkeyhint="done"></textarea>
+  <div class="acts"><button class="btn" id="medit-c">取消</button><button class="btn" id="medit-r">还原</button><button class="btn primary" id="medit-ok">确认修改</button></div>
+</div></div>
 <div id="toast" role="status" aria-live="polite"><span id="toasttxt"></span><button id="toastbtn" hidden></button></div>
 <footer><div class="fin">
-  <span class="sig">Provided by Edison</span><span class="v">v1.0</span><span>文件只在你的浏览器里处理，不会上传到任何服务器。</span>
+  <span class="sig">Edison 的 PDF 工具箱</span><span class="v">1.0</span><span>Provided by Edison</span><span>文件只在你的浏览器里处理，不会上传到任何服务器。</span>
   <nav><a href="https://github.com/pymupdf/PyMuPDF">PyMuPDF（AGPL-3.0）</a><a href="https://pyodide.org">Pyodide</a><a id="srca" href="#" hidden>源代码</a></nav>
 </div></footer>
 
@@ -420,8 +455,8 @@ $('#toolviews').innerHTML=Object.keys(PANELS).map(k=>{const m=META[k];return `<s
   <div class="thead">${icon(k,m.c)}<div><h2>${m.name}</h2><p>${m.desc}</p></div></div>
   <div class="tl"><div class="main"><div class="drop pick" tabindex="0" role="button">${ICONS.upload}<b>${IMGT[k]?'拖入图片，或点这里选择':MULTI[k]?'拖入多个 PDF，或点这里选择':'拖入一个 PDF，或点这里选择'}</b><span>${IMGT[k]?'JPG、PNG、GIF、BMP、TIFF':'文件只在你的浏览器里处理'}</span>
     <input type="file" hidden ${MULTI[k]?'multiple':''} accept="${IMGT[k]?'.jpg,.jpeg,.png,.gif,.bmp,.tif,.tiff,image/*':'.pdf,application/pdf'}"></div>
-    <ul class="files"></ul>${k==='organize'?'<div class="ogrid" id="org-grid"></div>':''}<div class="out"></div></div>
-  <div class="panel"><h3>设置</h3>${PANELS[k]}<button class="btn primary run" disabled>${RUNLBL[k]}</button></div></div></section>`}).join('');
+    <ul class="files"></ul>${k==='organize'?'<div class="ogrid" id="org-grid"></div>':''}</div>
+  <div class="panel"><h3>设置</h3>${PANELS[k]}<button class="btn primary run" disabled>${RUNLBL[k]}</button></div><div class="out"></div></div></section>`}).join('');
 
 // ---------- 下载与提示 ----------
 let dl=null;
@@ -477,7 +512,7 @@ function route(){
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.dataset.view!==v);
   document.body.classList.toggle('at-home',v==='home');
   document.querySelectorAll('.tabs a').forEach(a=>{const on=a.getAttribute('href')==='#'+v;if(on){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'})}else a.removeAttribute('aria-current')});
-  document.title=(v==='home'?'':(META[v]?.name||'')+' · ')+'PDF 工具箱 v'+VERSION;
+  document.title=(v==='home'?'':(META[v]?.name||'')+' · ')+'Edison 的 PDF 工具箱 '+VERSION;document.body.classList.toggle('in-edit',v==='edit');
   if(location.hash==='#tools')requestAnimationFrame(()=>$('#tools').scrollIntoView({behavior:'smooth'}));
   else scrollTo(0,0);
 }
@@ -567,9 +602,27 @@ async function refresh(){
     }catch(e){setStatus('更新失败：'+pyErr(e))}
   }
 }
+const phone=matchMedia('(max-width: 900px)');
 pagesEl.addEventListener('click',e=>{
   if(e.target.closest('#drop')){$('#file').click();return}
-  const t=e.target.closest('.t');if(t&&!t.isContentEditable)startEdit(S.items.get(t.dataset.id))});
+  const t=e.target.closest('.t');if(!t||t.isContentEditable)return;
+  const it=S.items.get(t.dataset.id);if(phone.matches)phoneEdit(it);else startEdit(it)});
+// 手机：在底部弹出的大输入框里改
+let mItem=null;
+function phoneEdit(it){
+  mItem=it;$('#medit-o').textContent=it.str;$('#medit-v').value=S.edits.get(it.id)??it.str;$('#medit-r').hidden=!S.edits.has(it.id);
+  $('#medit').classList.add('on');it.el.classList.add('ed');
+  setTimeout(()=>{const ta=$('#medit-v');ta.focus();ta.select()},60);
+}
+function closePhoneEdit(save,value){
+  const it=mItem;if(!it)return;mItem=null;$('#medit').classList.remove('on');it.el.classList.remove('ed');$('#medit-v').blur();
+  if(save){const batch=[];setEdit(it.id,value.replace(/\s*\n\s*/g,' '),batch);if(batch.length){S.hist.push(batch);paint(it);changed()}}
+}
+$('#medit-ok').onclick=()=>closePhoneEdit(true,$('#medit-v').value);
+$('#medit-c').onclick=()=>closePhoneEdit(false);
+$('#medit-r').onclick=()=>closePhoneEdit(true,mItem.str);
+$('#medit').onclick=e=>{if(e.target.id==='medit')closePhoneEdit(false)};
+$('#medit-v').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();closePhoneEdit(true,e.target.value)}else if(e.key==='Escape')closePhoneEdit(false)};
 $('#drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}};
 function startEdit(it){
   const e=it.el;
@@ -590,7 +643,7 @@ function startEdit(it){
 function renderLog(){
   const list=$('#log');list.textContent='';
   const ids=[...S.edits.keys()].sort((a,b)=>{const A=S.items.get(a),B=S.items.get(b);return A.n-B.n||A.i-B.i});
-  $('#count').textContent=String(ids.length);
+  $('#count').textContent=String(ids.length);$('#sheetsum').textContent=ids.length?`${ids.length} 处修改`:(S.pages.length?'点任意一行字开始修改':'还没有打开文件');
   $('#undo').disabled=!S.hist.length;
   for(const id of ids){
     const it=S.items.get(id),v=S.edits.get(id),li=el('li');
@@ -606,6 +659,7 @@ function undo(){
   changed();setStatus('已撤销');
 }
 $('#undo').onclick=undo;
+$('#sheeth').onclick=()=>{const o=$('#side').classList.toggle('open');$('#sheeth').setAttribute('aria-expanded',o);$('#sheetact').textContent=o?'收起':'展开'};
 document.addEventListener('keydown',e=>{if(curView().dataset.view==='edit'&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey&&!document.activeElement?.isContentEditable&&!/INPUT|SELECT/.test(document.activeElement?.tagName)){e.preventDefault();undo()}});
 $('#repl').onclick=()=>{
   const f=$('#find').value,r=$('#rep').value;if(!f)return;const batch=[];let hits=0;
