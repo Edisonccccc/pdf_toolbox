@@ -1,39 +1,45 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
   <defs>
     <linearGradient id="bg" x1="8" y1="4" x2="88" y2="94" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4f8dfb"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
-    <radialGradient id="glow" cx="71" cy="25" r="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fde68a" stop-opacity=".95"/><stop offset=".45" stop-color="#fbbf24" stop-opacity=".35"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glow" cx="76" cy="33" r="19" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fde68a" stop-opacity=".95"/><stop offset=".45" stop-color="#fbbf24" stop-opacity=".35"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient>
     <clipPath id="clip"><rect x="2" y="2" width="92" height="92" rx="22"/></clipPath>
   </defs>
   <rect x="2" y="2" width="92" height="92" rx="22" fill="url(#bg)"/>
   <g clip-path="url(#clip)">
-    <!-- glow + bulb -->
-    <circle class="m-glow" cx="71" cy="25" r="22" fill="url(#glow)"/>
-    <g class="m-rays" stroke="#fde68a" stroke-width="2.4" stroke-linecap="round"><path d="M71 4.5v3.5M86.5 10.5l-2.6 2.6M91 25h-3.5M55.5 10.5l2.6 2.6"/></g>
-    <path d="M71 13.5a10 10 0 0 0-5.8 18.2v3.6h11.6v-3.6A10 10 0 0 0 71 13.5z" fill="#fef3c7" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
-    <path class="m-fil" d="M67.2 25.5l1.9-2.6 1.9 2.6 1.9-2.6 1.9 2.6" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M66.2 38.2h9.6M67.4 41.4h7.2" stroke="#92400e" stroke-width="2.2" stroke-linecap="round"/>
-    <g transform="translate(40 99) scale(1.22) translate(-42 -96)">
-    <!-- body -->
-    <path d="M13 96c1-15 11-24 29-24s28 9 29 24z" fill="#1f2a44"/>
-    <path d="M35 72.5l7 9.5 7-9.5z" fill="#fff"/>
-    <path d="M42 82l-6.5-3.2v6.4zM42 82l6.5-3.2v6.4z" fill="#f59e0b"/><circle cx="42" cy="82" r="1.9" fill="#d97706"/>
-    <!-- neck + head -->
-    <rect x="37.5" y="61" width="9" height="9" rx="3" fill="#f2c4a0"/>
-    <circle cx="30.5" cy="51" r="4" fill="#f2c4a0"/><circle cx="53.5" cy="51" r="4" fill="#f2c4a0"/>
-    <ellipse cx="42" cy="49.5" rx="13" ry="14.5" fill="#f8d6b9"/>
-    <!-- hair: messy tufts -->
-    <path d="M28.6 47.5c-1.6-9 3-16.5 10.5-17.8-1-2.2.2-4.6 2.4-5 .2 2 1.3 3.2 2.8 3.4.9-2.4 3.4-3.4 5.4-2.3-1.6 1-2.2 2.6-1.7 4.2 4.4 2.3 6.8 7.4 5.8 14.3-1.7-3.6-4.6-6-8.4-6.9-4.6 3.7-11 4.4-16.8 10.1z" fill="#4a3426"/>
-    <!-- glasses -->
-    <g fill="#ffffff" fill-opacity=".35" stroke="#111827" stroke-width="1.9"><circle cx="36.6" cy="50.2" r="5"/><circle cx="47.6" cy="50.2" r="5"/></g>
-    <path d="M41.6 50h1M31.6 49.4l-2.2-.8M52.6 49.4l2.2-.8" stroke="#111827" stroke-width="1.7" stroke-linecap="round"/>
-    <circle cx="37" cy="50.6" r="1.5" fill="#111827"/><circle cx="48" cy="50.6" r="1.5" fill="#111827"/>
-    <circle cx="37.6" cy="50" r=".5" fill="#fff"/><circle cx="48.6" cy="50" r=".5" fill="#fff"/>
-    <!-- cheeks + smile -->
-    <circle cx="33.4" cy="57.2" r="2.2" fill="#f49d8c" fill-opacity=".6"/><circle cx="50.6" cy="57.2" r="2.2" fill="#f49d8c" fill-opacity=".6"/>
-    <path d="M38.6 57.6q3.4 3.4 6.8 0" fill="none" stroke="#7c2d12" stroke-width="1.7" stroke-linecap="round"/>
+    <circle class="m-glow" cx="76" cy="33" r="19" fill="url(#glow)"/>
+    <g class="m-rays" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round"><path d="M76 13.5v3M89 19l-2.2 2.2M93 33h-3M63 19l2.2 2.2"/></g>
+    <path d="M76 23a8.5 8.5 0 0 0-4.9 15.5v3h9.8v-3A8.5 8.5 0 0 0 76 23z" fill="#fef3c7" stroke="#92400e" stroke-width="1.9" stroke-linejoin="round"/>
+    <path class="m-fil" d="M72.8 33.2l1.6-2.2 1.6 2.2 1.6-2.2 1.6 2.2" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M71.9 44.2h8.2M72.9 47h6.2" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+    <g transform="translate(37 100) scale(1.1) translate(-42 -96)">
+      <!-- suit -->
+      <path d="M11 98c1-16 12-25 31-25s30 9 31 25z" fill="#1f2a44"/>
+      <path d="M33.5 73.5L42 86l8.5-12.5c-2.6-.9-5.4-1.3-8.5-1.3s-5.9.4-8.5 1.3z" fill="#fff"/>
+      <path d="M33.5 73.5L42 86l-6 10H25zM50.5 73.5L42 86l6 10h11z" fill="#162036"/>
+      <path d="M42 80.6l-6.2-3v6.2zM42 80.6l6.2-3v6.2z" fill="#f59e0b"/><circle cx="42" cy="80.6" r="1.8" fill="#d97706"/>
+      <!-- neck, ears, face -->
+      <path d="M37.5 60h9v9.5c-1.4 1.3-2.9 2-4.5 2s-3.1-.7-4.5-2z" fill="#eab792"/>
+      <ellipse cx="29.6" cy="49.5" rx="3.2" ry="4.3" fill="#f2c4a0"/><ellipse cx="54.4" cy="49.5" rx="3.2" ry="4.3" fill="#f2c4a0"/>
+      <path d="M29.6 45.5c0-8.6 5.4-13.3 12.4-13.3s12.4 4.7 12.4 13.3c0 9.4-4.6 17.6-12.4 18.3-7.8-.7-12.4-8.9-12.4-18.3z" fill="#f8d6b9"/>
+      <!-- hair: swept fringe under the cap -->
+      <path d="M29.4 44.5c-.6-5.8 1.4-9.6 5.3-11.6 5.4-1.6 12.6-1.6 17.6.6 2.4 1.8 3.6 5.2 2.9 10.4-1.4-3.2-3.8-5.4-7-6.4-3.9 2.9-10.6 3.9-15.9 4.3-1.4.8-2.4 1.7-2.9 2.7z" fill="#2b1d14"/>
+      <!-- brows, eyes, glasses -->
+      <path d="M33.4 43.4c1.6-1.2 3.9-1.5 6-.8M44.6 42.6c2.1-.7 4.4-.4 6 .8" stroke="#2b1d14" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+      <ellipse cx="37" cy="48.6" rx="1.6" ry="1.9" fill="#111827"/><ellipse cx="47" cy="48.6" rx="1.6" ry="1.9" fill="#111827"/>
+      <circle cx="37.6" cy="47.9" r=".55" fill="#fff"/><circle cx="47.6" cy="47.9" r=".55" fill="#fff"/>
+      <g fill="#bfdbfe" fill-opacity=".22" stroke="#111827" stroke-width="1.3"><rect x="32.2" y="44.7" width="9.4" height="7.6" rx="3.4"/><rect x="42.4" y="44.7" width="9.4" height="7.6" rx="3.4"/></g>
+      <path d="M41.6 47.6q.4-.6.8 0M32.2 47.6l-2.4-.9M51.8 47.6l2.4-.9" stroke="#111827" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+      <path d="M38.2 57.4c2 1.5 5.2 1.5 7.6-.6" fill="none" stroke="#7c2d12" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M40.6 53.8q1.4.7 2.8 0" fill="none" stroke="#d8a283" stroke-width="1.1" stroke-linecap="round"/>
+      <!-- mortarboard -->
+      <path d="M29.5 37.2c3.8-2.4 8-3.4 12.5-3.4s8.7 1 12.5 3.4v-5.8c-3.8-1.9-8-2.8-12.5-2.8s-8.7.9-12.5 2.8z" fill="#111827"/>
+      <path d="M42 16.5L66 25 42 33.5 18 25z" fill="#1f2937" stroke="#0b1220" stroke-width=".8" stroke-linejoin="round"/>
+      <path d="M42 18.6L60.5 25" stroke="#4b5563" stroke-width="1" stroke-linecap="round"/>
+      <path d="M42 25l17.5 2.6v11.5" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M57.6 38.6h3.8l.8 5.2h-5.4z" fill="#f59e0b"/>
+      <circle cx="42" cy="25" r="1.6" fill="#f59e0b"/>
     </g>
-    <!-- sparkle -->
-    <path d="M86 44l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#fde68a"/>
-    <path d="M14 18l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#bfdbfe"/>
+    <path d="M14 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#bfdbfe"/>
+    <path d="M88 55l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" fill="#fde68a"/>
   </g>
 </svg>

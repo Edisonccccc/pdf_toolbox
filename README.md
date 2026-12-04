@@ -1,6 +1,6 @@
 <p align="center"><img src="logo.svg" width="96" alt=""></p>
 
-# Edison 的神秘 PDF 工具箱 v1.1
+# 爱迪生（Edison）的神秘 PDF 工具箱 v1.1
 
 *Provided by Edison*
 

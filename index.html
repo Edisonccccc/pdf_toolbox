@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Edison 的神秘 PDF 工具箱 v1.1</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2096%2096%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%228%22%20y1%3D%224%22%20x2%3D%2288%22%20y2%3D%2294%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234f8dfb%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%232563eb%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231e3a8a%22/%3E%3C/linearGradient%3E%0A%20%20%20%20%3CradialGradient%20id%3D%22glow%22%20cx%3D%2271%22%20cy%3D%2225%22%20r%3D%2222%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fde68a%22%20stop-opacity%3D%22.95%22/%3E%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23fbbf24%22%20stop-opacity%3D%22.35%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fbbf24%22%20stop-opacity%3D%220%22/%3E%3C/radialGradient%3E%0A%20%20%20%20%3CclipPath%20id%3D%22clip%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2292%22%20height%3D%2292%22%20rx%3D%2222%22/%3E%3C/clipPath%3E%0A%20%20%3C/defs%3E%0A%20%20%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2292%22%20height%3D%2292%22%20rx%3D%2222%22%20fill%3D%22url%28%23bg%29%22/%3E%0A%20%20%3Cg%20clip-path%3D%22url%28%23clip%29%22%3E%0A%20%20%20%20%0A%20%20%20%20%3Ccircle%20class%3D%22m-glow%22%20cx%3D%2271%22%20cy%3D%2225%22%20r%3D%2222%22%20fill%3D%22url%28%23glow%29%22/%3E%0A%20%20%20%20%3Cg%20class%3D%22m-rays%22%20stroke%3D%22%23fde68a%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M71%204.5v3.5M86.5%2010.5l-2.6%202.6M91%2025h-3.5M55.5%2010.5l2.6%202.6%22/%3E%3C/g%3E%0A%20%20%20%20%3Cpath%20d%3D%22M71%2013.5a10%2010%200%200%200-5.8%2018.2v3.6h11.6v-3.6A10%2010%200%200%200%2071%2013.5z%22%20fill%3D%22%23fef3c7%22%20stroke%3D%22%2392400e%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%20%20%3Cpath%20class%3D%22m-fil%22%20d%3D%22M67.2%2025.5l1.9-2.6%201.9%202.6%201.9-2.6%201.9%202.6%22%20fill%3D%22none%22%20stroke%3D%22%23f59e0b%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M66.2%2038.2h9.6M67.4%2041.4h7.2%22%20stroke%3D%22%2392400e%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate%2840%2099%29%20scale%281.22%29%20translate%28-42%20-96%29%22%3E%0A%20%20%20%20%0A%20%20%20%20%3Cpath%20d%3D%22M13%2096c1-15%2011-24%2029-24s28%209%2029%2024z%22%20fill%3D%22%231f2a44%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M35%2072.5l7%209.5%207-9.5z%22%20fill%3D%22%23fff%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M42%2082l-6.5-3.2v6.4zM42%2082l6.5-3.2v6.4z%22%20fill%3D%22%23f59e0b%22/%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2282%22%20r%3D%221.9%22%20fill%3D%22%23d97706%22/%3E%0A%20%20%20%20%0A%20%20%20%20%3Crect%20x%3D%2237.5%22%20y%3D%2261%22%20width%3D%229%22%20height%3D%229%22%20rx%3D%223%22%20fill%3D%22%23f2c4a0%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2230.5%22%20cy%3D%2251%22%20r%3D%224%22%20fill%3D%22%23f2c4a0%22/%3E%3Ccircle%20cx%3D%2253.5%22%20cy%3D%2251%22%20r%3D%224%22%20fill%3D%22%23f2c4a0%22/%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2242%22%20cy%3D%2249.5%22%20rx%3D%2213%22%20ry%3D%2214.5%22%20fill%3D%22%23f8d6b9%22/%3E%0A%20%20%20%20%0A%20%20%20%20%3Cpath%20d%3D%22M28.6%2047.5c-1.6-9%203-16.5%2010.5-17.8-1-2.2.2-4.6%202.4-5%20.2%202%201.3%203.2%202.8%203.4.9-2.4%203.4-3.4%205.4-2.3-1.6%201-2.2%202.6-1.7%204.2%204.4%202.3%206.8%207.4%205.8%2014.3-1.7-3.6-4.6-6-8.4-6.9-4.6%203.7-11%204.4-16.8%2010.1z%22%20fill%3D%22%234a3426%22/%3E%0A%20%20%20%20%0A%20%20%20%20%3Cg%20fill%3D%22%23ffffff%22%20fill-opacity%3D%22.35%22%20stroke%3D%22%23111827%22%20stroke-width%3D%221.9%22%3E%3Ccircle%20cx%3D%2236.6%22%20cy%3D%2250.2%22%20r%3D%225%22/%3E%3Ccircle%20cx%3D%2247.6%22%20cy%3D%2250.2%22%20r%3D%225%22/%3E%3C/g%3E%0A%20%20%20%20%3Cpath%20d%3D%22M41.6%2050h1M31.6%2049.4l-2.2-.8M52.6%2049.4l2.2-.8%22%20stroke%3D%22%23111827%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2237%22%20cy%3D%2250.6%22%20r%3D%221.5%22%20fill%3D%22%23111827%22/%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2250.6%22%20r%3D%221.5%22%20fill%3D%22%23111827%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2237.6%22%20cy%3D%2250%22%20r%3D%22.5%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2248.6%22%20cy%3D%2250%22%20r%3D%22.5%22%20fill%3D%22%23fff%22/%3E%0A%20%20%20%20%0A%20%20%20%20%3Ccircle%20cx%3D%2233.4%22%20cy%3D%2257.2%22%20r%3D%222.2%22%20fill%3D%22%23f49d8c%22%20fill-opacity%3D%22.6%22/%3E%3Ccircle%20cx%3D%2250.6%22%20cy%3D%2257.2%22%20r%3D%222.2%22%20fill%3D%22%23f49d8c%22%20fill-opacity%3D%22.6%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M38.6%2057.6q3.4%203.4%206.8%200%22%20fill%3D%22none%22%20stroke%3D%22%237c2d12%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%20%20%3C/g%3E%0A%20%20%20%20%0A%20%20%20%20%3Cpath%20d%3D%22M86%2044l1%202.6%202.6%201-2.6%201-1%202.6-1-2.6-2.6-1%202.6-1z%22%20fill%3D%22%23fde68a%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M14%2018l.8%202%202%20.8-2%20.8-.8%202-.8-2-2-.8%202-.8z%22%20fill%3D%22%23bfdbfe%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E%0A">
-<meta name="description" content="Edison 的神秘 PDF 工具箱 v1.1：上传 PDF 或图片，在浏览器里编辑文字、整理页面、加水印和页码、压缩、加密、拆分、导出图片。文件不上传。Provided by Edison.">
+<title>爱迪生的神秘 PDF 工具箱 Edison v1.1</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2096%2096%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%228%22%20y1%3D%224%22%20x2%3D%2288%22%20y2%3D%2294%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234f8dfb%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%232563eb%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231e3a8a%22/%3E%3C/linearGradient%3E%0A%20%20%20%20%3CradialGradient%20id%3D%22glow%22%20cx%3D%2276%22%20cy%3D%2233%22%20r%3D%2219%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fde68a%22%20stop-opacity%3D%22.95%22/%3E%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23fbbf24%22%20stop-opacity%3D%22.35%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fbbf24%22%20stop-opacity%3D%220%22/%3E%3C/radialGradient%3E%0A%20%20%20%20%3CclipPath%20id%3D%22clip%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2292%22%20height%3D%2292%22%20rx%3D%2222%22/%3E%3C/clipPath%3E%0A%20%20%3C/defs%3E%0A%20%20%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2292%22%20height%3D%2292%22%20rx%3D%2222%22%20fill%3D%22url%28%23bg%29%22/%3E%0A%20%20%3Cg%20clip-path%3D%22url%28%23clip%29%22%3E%0A%20%20%20%20%3Ccircle%20class%3D%22m-glow%22%20cx%3D%2276%22%20cy%3D%2233%22%20r%3D%2219%22%20fill%3D%22url%28%23glow%29%22/%3E%0A%20%20%20%20%3Cg%20class%3D%22m-rays%22%20stroke%3D%22%23fde68a%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M76%2013.5v3M89%2019l-2.2%202.2M93%2033h-3M63%2019l2.2%202.2%22/%3E%3C/g%3E%0A%20%20%20%20%3Cpath%20d%3D%22M76%2023a8.5%208.5%200%200%200-4.9%2015.5v3h9.8v-3A8.5%208.5%200%200%200%2076%2023z%22%20fill%3D%22%23fef3c7%22%20stroke%3D%22%2392400e%22%20stroke-width%3D%221.9%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%20%20%3Cpath%20class%3D%22m-fil%22%20d%3D%22M72.8%2033.2l1.6-2.2%201.6%202.2%201.6-2.2%201.6%202.2%22%20fill%3D%22none%22%20stroke%3D%22%23f59e0b%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M71.9%2044.2h8.2M72.9%2047h6.2%22%20stroke%3D%22%2392400e%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate%2837%20100%29%20scale%281.1%29%20translate%28-42%20-96%29%22%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M11%2098c1-16%2012-25%2031-25s30%209%2031%2025z%22%20fill%3D%22%231f2a44%22/%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M33.5%2073.5L42%2086l8.5-12.5c-2.6-.9-5.4-1.3-8.5-1.3s-5.9.4-8.5%201.3z%22%20fill%3D%22%23fff%22/%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M33.5%2073.5L42%2086l-6%2010H25zM50.5%2073.5L42%2086l6%2010h11z%22%20fill%3D%22%23162036%22/%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M42%2080.6l-6.2-3v6.2zM42%2080.6l6.2-3v6.2z%22%20fill%3D%22%23f59e0b%22/%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2280.6%22%20r%3D%221.8%22%20fill%3D%22%23d97706%22/%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M37.5%2060h9v9.5c-1.4%201.3-2.9%202-4.5%202s-3.1-.7-4.5-2z%22%20fill%3D%22%23eab792%22/%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%2229.6%22%20cy%3D%2249.5%22%20rx%3D%223.2%22%20ry%3D%224.3%22%20fill%3D%22%23f2c4a0%22/%3E%3Cellipse%20cx%3D%2254.4%22%20cy%3D%2249.5%22%20rx%3D%223.2%22%20ry%3D%224.3%22%20fill%3D%22%23f2c4a0%22/%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M29.6%2045.5c0-8.6%205.4-13.3%2012.4-13.3s12.4%204.7%2012.4%2013.3c0%209.4-4.6%2017.6-12.4%2018.3-7.8-.7-12.4-8.9-12.4-18.3z%22%20fill%3D%22%23f8d6b9%22/%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M29.4%2044.5c-.6-5.8%201.4-9.6%205.3-11.6%205.4-1.6%2012.6-1.6%2017.6.6%202.4%201.8%203.6%205.2%202.9%2010.4-1.4-3.2-3.8-5.4-7-6.4-3.9%202.9-10.6%203.9-15.9%204.3-1.4.8-2.4%201.7-2.9%202.7z%22%20fill%3D%22%232b1d14%22/%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M33.4%2043.4c1.6-1.2%203.9-1.5%206-.8M44.6%2042.6c2.1-.7%204.4-.4%206%20.8%22%20stroke%3D%22%232b1d14%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22/%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%2237%22%20cy%3D%2248.6%22%20rx%3D%221.6%22%20ry%3D%221.9%22%20fill%3D%22%23111827%22/%3E%3Cellipse%20cx%3D%2247%22%20cy%3D%2248.6%22%20rx%3D%221.6%22%20ry%3D%221.9%22%20fill%3D%22%23111827%22/%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2237.6%22%20cy%3D%2247.9%22%20r%3D%22.55%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2247.6%22%20cy%3D%2247.9%22%20r%3D%22.55%22%20fill%3D%22%23fff%22/%3E%0A%20%20%20%20%20%20%3Cg%20fill%3D%22%23bfdbfe%22%20fill-opacity%3D%22.22%22%20stroke%3D%22%23111827%22%20stroke-width%3D%221.3%22%3E%3Crect%20x%3D%2232.2%22%20y%3D%2244.7%22%20width%3D%229.4%22%20height%3D%227.6%22%20rx%3D%223.4%22/%3E%3Crect%20x%3D%2242.4%22%20y%3D%2244.7%22%20width%3D%229.4%22%20height%3D%227.6%22%20rx%3D%223.4%22/%3E%3C/g%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M41.6%2047.6q.4-.6.8%200M32.2%2047.6l-2.4-.9M51.8%2047.6l2.4-.9%22%20stroke%3D%22%23111827%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22/%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M38.2%2057.4c2%201.5%205.2%201.5%207.6-.6%22%20fill%3D%22none%22%20stroke%3D%22%237c2d12%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M40.6%2053.8q1.4.7%202.8%200%22%20fill%3D%22none%22%20stroke%3D%22%23d8a283%22%20stroke-width%3D%221.1%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M29.5%2037.2c3.8-2.4%208-3.4%2012.5-3.4s8.7%201%2012.5%203.4v-5.8c-3.8-1.9-8-2.8-12.5-2.8s-8.7.9-12.5%202.8z%22%20fill%3D%22%23111827%22/%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M42%2016.5L66%2025%2042%2033.5%2018%2025z%22%20fill%3D%22%231f2937%22%20stroke%3D%22%230b1220%22%20stroke-width%3D%22.8%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M42%2018.6L60.5%2025%22%20stroke%3D%22%234b5563%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M42%2025l17.5%202.6v11.5%22%20fill%3D%22none%22%20stroke%3D%22%23f59e0b%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M57.6%2038.6h3.8l.8%205.2h-5.4z%22%20fill%3D%22%23f59e0b%22/%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2225%22%20r%3D%221.6%22%20fill%3D%22%23f59e0b%22/%3E%0A%20%20%20%20%3C/g%3E%0A%20%20%20%20%3Cpath%20d%3D%22M14%2015l.8%202%202%20.8-2%20.8-.8%202-.8-2-2-.8%202-.8z%22%20fill%3D%22%23bfdbfe%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M88%2055l.9%202.3%202.3.9-2.3.9-.9%202.3-.9-2.3-2.3-.9%202.3-.9z%22%20fill%3D%22%23fde68a%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E%0A">
+<meta name="description" content="爱迪生（Edison）的神秘 PDF 工具箱 v1.1：上传 PDF 或图片，在浏览器里编辑文字、整理页面、加水印和页码、压缩、加密、拆分、导出图片。文件不上传。Provided by Edison.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=ZCOOL+QingKe+HuangYou&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -65,46 +65,52 @@ input[type=range]{accent-color:var(--acc);min-height:28px;width:100%}
 </style>
 <div id="prog"></div>
 <header class="top"><div class="bar1">
-  <a class="logo" href="#home" aria-label="Edison 的神秘 PDF 工具箱首页"><svg class="logo-svg " viewBox="0 0 96 96" aria-hidden="true">
+  <a class="logo" href="#home" aria-label="爱迪生的神秘 PDF 工具箱首页"><svg class="logo-svg" viewBox="0 0 96 96" aria-hidden="true">
   <defs>
-    <linearGradient id="bgh" x1="8" y1="4" x2="88" y2="94" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4f8dfb"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
-    <radialGradient id="glh" cx="71" cy="25" r="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fde68a" stop-opacity=".95"/><stop offset=".45" stop-color="#fbbf24" stop-opacity=".35"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient>
-    <clipPath id="clh"><rect x="2" y="2" width="92" height="92" rx="22"/></clipPath>
+    <linearGradient id="bghd" x1="8" y1="4" x2="88" y2="94" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4f8dfb"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
+    <radialGradient id="glhd" cx="76" cy="33" r="19" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fde68a" stop-opacity=".95"/><stop offset=".45" stop-color="#fbbf24" stop-opacity=".35"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient>
+    <clipPath id="clhd"><rect x="2" y="2" width="92" height="92" rx="22"/></clipPath>
   </defs>
-  <rect x="2" y="2" width="92" height="92" rx="22" fill="url(#bgh)"/>
-  <g clip-path="url(#clh)">
-    
-    <circle class="m-glow" cx="71" cy="25" r="22" fill="url(#glh)"/>
-    <g class="m-rays" stroke="#fde68a" stroke-width="2.4" stroke-linecap="round"><path d="M71 4.5v3.5M86.5 10.5l-2.6 2.6M91 25h-3.5M55.5 10.5l2.6 2.6"/></g>
-    <path d="M71 13.5a10 10 0 0 0-5.8 18.2v3.6h11.6v-3.6A10 10 0 0 0 71 13.5z" fill="#fef3c7" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
-    <path class="m-fil" d="M67.2 25.5l1.9-2.6 1.9 2.6 1.9-2.6 1.9 2.6" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M66.2 38.2h9.6M67.4 41.4h7.2" stroke="#92400e" stroke-width="2.2" stroke-linecap="round"/>
-    <g transform="translate(40 99) scale(1.22) translate(-42 -96)">
-    
-    <path d="M13 96c1-15 11-24 29-24s28 9 29 24z" fill="#1f2a44"/>
-    <path d="M35 72.5l7 9.5 7-9.5z" fill="#fff"/>
-    <path d="M42 82l-6.5-3.2v6.4zM42 82l6.5-3.2v6.4z" fill="#f59e0b"/><circle cx="42" cy="82" r="1.9" fill="#d97706"/>
-    
-    <rect x="37.5" y="61" width="9" height="9" rx="3" fill="#f2c4a0"/>
-    <circle cx="30.5" cy="51" r="4" fill="#f2c4a0"/><circle cx="53.5" cy="51" r="4" fill="#f2c4a0"/>
-    <ellipse cx="42" cy="49.5" rx="13" ry="14.5" fill="#f8d6b9"/>
-    
-    <path d="M28.6 47.5c-1.6-9 3-16.5 10.5-17.8-1-2.2.2-4.6 2.4-5 .2 2 1.3 3.2 2.8 3.4.9-2.4 3.4-3.4 5.4-2.3-1.6 1-2.2 2.6-1.7 4.2 4.4 2.3 6.8 7.4 5.8 14.3-1.7-3.6-4.6-6-8.4-6.9-4.6 3.7-11 4.4-16.8 10.1z" fill="#4a3426"/>
-    
-    <g fill="#ffffff" fill-opacity=".35" stroke="#111827" stroke-width="1.9"><circle cx="36.6" cy="50.2" r="5"/><circle cx="47.6" cy="50.2" r="5"/></g>
-    <path d="M41.6 50h1M31.6 49.4l-2.2-.8M52.6 49.4l2.2-.8" stroke="#111827" stroke-width="1.7" stroke-linecap="round"/>
-    <circle cx="37" cy="50.6" r="1.5" fill="#111827"/><circle cx="48" cy="50.6" r="1.5" fill="#111827"/>
-    <circle cx="37.6" cy="50" r=".5" fill="#fff"/><circle cx="48.6" cy="50" r=".5" fill="#fff"/>
-    
-    <circle cx="33.4" cy="57.2" r="2.2" fill="#f49d8c" fill-opacity=".6"/><circle cx="50.6" cy="57.2" r="2.2" fill="#f49d8c" fill-opacity=".6"/>
-    <path d="M38.6 57.6q3.4 3.4 6.8 0" fill="none" stroke="#7c2d12" stroke-width="1.7" stroke-linecap="round"/>
+  <rect x="2" y="2" width="92" height="92" rx="22" fill="url(#bghd)"/>
+  <g clip-path="url(#clhd)">
+    <circle class="m-glow" cx="76" cy="33" r="19" fill="url(#glhd)"/>
+    <g class="m-rays" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round"><path d="M76 13.5v3M89 19l-2.2 2.2M93 33h-3M63 19l2.2 2.2"/></g>
+    <path d="M76 23a8.5 8.5 0 0 0-4.9 15.5v3h9.8v-3A8.5 8.5 0 0 0 76 23z" fill="#fef3c7" stroke="#92400e" stroke-width="1.9" stroke-linejoin="round"/>
+    <path class="m-fil" d="M72.8 33.2l1.6-2.2 1.6 2.2 1.6-2.2 1.6 2.2" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M71.9 44.2h8.2M72.9 47h6.2" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+    <g transform="translate(37 100) scale(1.1) translate(-42 -96)">
+      
+      <path d="M11 98c1-16 12-25 31-25s30 9 31 25z" fill="#1f2a44"/>
+      <path d="M33.5 73.5L42 86l8.5-12.5c-2.6-.9-5.4-1.3-8.5-1.3s-5.9.4-8.5 1.3z" fill="#fff"/>
+      <path d="M33.5 73.5L42 86l-6 10H25zM50.5 73.5L42 86l6 10h11z" fill="#162036"/>
+      <path d="M42 80.6l-6.2-3v6.2zM42 80.6l6.2-3v6.2z" fill="#f59e0b"/><circle cx="42" cy="80.6" r="1.8" fill="#d97706"/>
+      
+      <path d="M37.5 60h9v9.5c-1.4 1.3-2.9 2-4.5 2s-3.1-.7-4.5-2z" fill="#eab792"/>
+      <ellipse cx="29.6" cy="49.5" rx="3.2" ry="4.3" fill="#f2c4a0"/><ellipse cx="54.4" cy="49.5" rx="3.2" ry="4.3" fill="#f2c4a0"/>
+      <path d="M29.6 45.5c0-8.6 5.4-13.3 12.4-13.3s12.4 4.7 12.4 13.3c0 9.4-4.6 17.6-12.4 18.3-7.8-.7-12.4-8.9-12.4-18.3z" fill="#f8d6b9"/>
+      
+      <path d="M29.4 44.5c-.6-5.8 1.4-9.6 5.3-11.6 5.4-1.6 12.6-1.6 17.6.6 2.4 1.8 3.6 5.2 2.9 10.4-1.4-3.2-3.8-5.4-7-6.4-3.9 2.9-10.6 3.9-15.9 4.3-1.4.8-2.4 1.7-2.9 2.7z" fill="#2b1d14"/>
+      
+      <path d="M33.4 43.4c1.6-1.2 3.9-1.5 6-.8M44.6 42.6c2.1-.7 4.4-.4 6 .8" stroke="#2b1d14" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+      <ellipse cx="37" cy="48.6" rx="1.6" ry="1.9" fill="#111827"/><ellipse cx="47" cy="48.6" rx="1.6" ry="1.9" fill="#111827"/>
+      <circle cx="37.6" cy="47.9" r=".55" fill="#fff"/><circle cx="47.6" cy="47.9" r=".55" fill="#fff"/>
+      <g fill="#bfdbfe" fill-opacity=".22" stroke="#111827" stroke-width="1.3"><rect x="32.2" y="44.7" width="9.4" height="7.6" rx="3.4"/><rect x="42.4" y="44.7" width="9.4" height="7.6" rx="3.4"/></g>
+      <path d="M41.6 47.6q.4-.6.8 0M32.2 47.6l-2.4-.9M51.8 47.6l2.4-.9" stroke="#111827" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+      <path d="M38.2 57.4c2 1.5 5.2 1.5 7.6-.6" fill="none" stroke="#7c2d12" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M40.6 53.8q1.4.7 2.8 0" fill="none" stroke="#d8a283" stroke-width="1.1" stroke-linecap="round"/>
+      
+      <path d="M29.5 37.2c3.8-2.4 8-3.4 12.5-3.4s8.7 1 12.5 3.4v-5.8c-3.8-1.9-8-2.8-12.5-2.8s-8.7.9-12.5 2.8z" fill="#111827"/>
+      <path d="M42 16.5L66 25 42 33.5 18 25z" fill="#1f2937" stroke="#0b1220" stroke-width=".8" stroke-linejoin="round"/>
+      <path d="M42 18.6L60.5 25" stroke="#4b5563" stroke-width="1" stroke-linecap="round"/>
+      <path d="M42 25l17.5 2.6v11.5" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M57.6 38.6h3.8l.8 5.2h-5.4z" fill="#f59e0b"/>
+      <circle cx="42" cy="25" r="1.6" fill="#f59e0b"/>
     </g>
-    
-    <path d="M86 44l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#fde68a"/>
-    <path d="M14 18l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#bfdbfe"/>
+    <path d="M14 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#bfdbfe"/>
+    <path d="M88 55l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" fill="#fde68a"/>
   </g>
 </svg>
-<span class="wmh"><span class="en">Edison</span><span class="cn">的神秘 PDF 工具箱</span></span></a>
+<span class="wmh"><span class="zh">爱迪生</span><span class="en">Edison</span><span class="cn">的神秘 PDF 工具箱</span></span></a>
   <span class="ver">v1.1</span>
   <span class="chip" id="chip" role="status"><i></i><span id="chiptxt">engine: loading</span></span>
 </div></header>
@@ -113,12 +119,9 @@ input[type=range]{accent-color:var(--acc);min-height:28px;width:100%}
 .wmh{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
 .en{font-family:Fredoka,Geist,sans-serif;font-weight:700;letter-spacing:-.01em}
 .cn{font-family:"ZCOOL QingKe HuangYou","Noto Sans SC",sans-serif;font-weight:400;letter-spacing:.02em}
-.logo .wmh .en{font-size:19px;color:var(--ink)}.logo .wmh .cn{font-size:15px;color:var(--ink2)}
+.logo .wmh .cn{font-size:15px;color:var(--ink2)}
 .logo .logo-svg{width:32px;height:32px;flex:none;filter:drop-shadow(0 3px 6px rgba(30,58,138,.28))}
 .pname{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0 0 24px;font-weight:400;line-height:1}
-.pname .en{position:relative;font-size:clamp(56px,8.4vw,98px);color:var(--ink);line-height:.95;padding:0 .08em}
-.pname .en .sw{position:absolute;left:4%;right:2%;bottom:-.12em;width:94%;height:.24em;z-index:-1;opacity:.95}
-.pname .en .sw path{stroke-dasharray:240;stroke-dashoffset:240;animation:swoosh .7s .55s cubic-bezier(.3,.7,.3,1) forwards}
 @keyframes swoosh{to{stroke-dashoffset:0}}
 .pname .cn{font-size:clamp(26px,3.6vw,42px);color:var(--ink2);letter-spacing:.04em;margin-top:.35em}
 .bigl{position:relative;width:136px;height:136px;margin-bottom:26px}
@@ -133,9 +136,18 @@ input[type=range]{accent-color:var(--acc);min-height:28px;width:100%}
 @keyframes rays{to{opacity:1}}.big .m-rays{opacity:0}.big .m-rays path{opacity:1}
 @keyframes filon{to{stroke-dashoffset:0}}
 @keyframes flick{30%{opacity:.35}55%{opacity:1}75%{opacity:.6}}
-.fin .sig .en{font-size:16px}.fin .sig .cn{font-size:14px}
-@media(max-width:600px){.logo .wmh .en{font-size:17px}.logo .wmh .cn{font-size:13px}.logo .logo-svg{width:28px;height:28px}.bigl{width:104px;height:104px;margin-bottom:18px}}
+.fin .sig .cn{font-size:14px}
+@media(max-width:600px){.logo .wmh .cn{font-size:13px}.logo .logo-svg{width:28px;height:28px}.bigl{width:104px;height:104px;margin-bottom:18px}}
 @media(max-width:380px){.logo .wmh .cn{display:none}}
+.zh{font-family:"ZCOOL QingKe HuangYou","Noto Sans SC",sans-serif;font-weight:400}
+.logo .wmh .zh{font-size:20px;color:var(--ink)}.logo .wmh .en{font-size:15px;color:var(--acc)}
+.pname .row{display:flex;align-items:flex-end;gap:.18em}
+.pname .zh{position:relative;font-size:clamp(64px,9.6vw,118px);line-height:.95;color:var(--ink);letter-spacing:.02em}
+.pname .zh .sw{position:absolute;left:1%;bottom:-.2em;width:98%;height:.22em}
+.pname .zh .sw path{stroke-dasharray:240;stroke-dashoffset:240;animation:swoosh .7s .55s cubic-bezier(.3,.7,.3,1) forwards}
+.pname .row .en{font-size:clamp(24px,3vw,38px);color:var(--acc);margin-bottom:.32em;line-height:1}
+.fin .sig .zh{font-size:16px}.fin .sig .en{font-size:14px;color:var(--acc)}
+@media(max-width:600px){.logo .wmh .en{display:none}.logo .wmh .zh{font-size:18px}}
 .bh{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 0 30px}
 @keyframes filon{to{stroke-dashoffset:0}}@keyframes glow{40%{opacity:1}to{opacity:.75}}
 .tag{margin:0 0 20px;font-size:17px;color:var(--mute);max-width:34em;text-wrap:pretty}
@@ -203,45 +215,51 @@ input[type=range]{accent-color:var(--acc);min-height:28px;width:100%}
   <div class="bh">
     <div class="bigl"><svg class="logo-svg big" viewBox="0 0 96 96" aria-hidden="true">
   <defs>
-    <linearGradient id="bgb" x1="8" y1="4" x2="88" y2="94" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4f8dfb"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
-    <radialGradient id="glb" cx="71" cy="25" r="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fde68a" stop-opacity=".95"/><stop offset=".45" stop-color="#fbbf24" stop-opacity=".35"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient>
-    <clipPath id="clb"><rect x="2" y="2" width="92" height="92" rx="22"/></clipPath>
+    <linearGradient id="bgx1" x1="8" y1="4" x2="88" y2="94" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4f8dfb"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
+    <radialGradient id="glx1" cx="76" cy="33" r="19" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fde68a" stop-opacity=".95"/><stop offset=".45" stop-color="#fbbf24" stop-opacity=".35"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient>
+    <clipPath id="clx1"><rect x="2" y="2" width="92" height="92" rx="22"/></clipPath>
   </defs>
-  <rect x="2" y="2" width="92" height="92" rx="22" fill="url(#bgb)"/>
-  <g clip-path="url(#clb)">
-    
-    <circle class="m-glow" cx="71" cy="25" r="22" fill="url(#glb)"/>
-    <g class="m-rays" stroke="#fde68a" stroke-width="2.4" stroke-linecap="round"><path d="M71 4.5v3.5M86.5 10.5l-2.6 2.6M91 25h-3.5M55.5 10.5l2.6 2.6"/></g>
-    <path d="M71 13.5a10 10 0 0 0-5.8 18.2v3.6h11.6v-3.6A10 10 0 0 0 71 13.5z" fill="#fef3c7" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
-    <path class="m-fil" d="M67.2 25.5l1.9-2.6 1.9 2.6 1.9-2.6 1.9 2.6" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M66.2 38.2h9.6M67.4 41.4h7.2" stroke="#92400e" stroke-width="2.2" stroke-linecap="round"/>
-    <g transform="translate(40 99) scale(1.22) translate(-42 -96)">
-    
-    <path d="M13 96c1-15 11-24 29-24s28 9 29 24z" fill="#1f2a44"/>
-    <path d="M35 72.5l7 9.5 7-9.5z" fill="#fff"/>
-    <path d="M42 82l-6.5-3.2v6.4zM42 82l6.5-3.2v6.4z" fill="#f59e0b"/><circle cx="42" cy="82" r="1.9" fill="#d97706"/>
-    
-    <rect x="37.5" y="61" width="9" height="9" rx="3" fill="#f2c4a0"/>
-    <circle cx="30.5" cy="51" r="4" fill="#f2c4a0"/><circle cx="53.5" cy="51" r="4" fill="#f2c4a0"/>
-    <ellipse cx="42" cy="49.5" rx="13" ry="14.5" fill="#f8d6b9"/>
-    
-    <path d="M28.6 47.5c-1.6-9 3-16.5 10.5-17.8-1-2.2.2-4.6 2.4-5 .2 2 1.3 3.2 2.8 3.4.9-2.4 3.4-3.4 5.4-2.3-1.6 1-2.2 2.6-1.7 4.2 4.4 2.3 6.8 7.4 5.8 14.3-1.7-3.6-4.6-6-8.4-6.9-4.6 3.7-11 4.4-16.8 10.1z" fill="#4a3426"/>
-    
-    <g fill="#ffffff" fill-opacity=".35" stroke="#111827" stroke-width="1.9"><circle cx="36.6" cy="50.2" r="5"/><circle cx="47.6" cy="50.2" r="5"/></g>
-    <path d="M41.6 50h1M31.6 49.4l-2.2-.8M52.6 49.4l2.2-.8" stroke="#111827" stroke-width="1.7" stroke-linecap="round"/>
-    <circle cx="37" cy="50.6" r="1.5" fill="#111827"/><circle cx="48" cy="50.6" r="1.5" fill="#111827"/>
-    <circle cx="37.6" cy="50" r=".5" fill="#fff"/><circle cx="48.6" cy="50" r=".5" fill="#fff"/>
-    
-    <circle cx="33.4" cy="57.2" r="2.2" fill="#f49d8c" fill-opacity=".6"/><circle cx="50.6" cy="57.2" r="2.2" fill="#f49d8c" fill-opacity=".6"/>
-    <path d="M38.6 57.6q3.4 3.4 6.8 0" fill="none" stroke="#7c2d12" stroke-width="1.7" stroke-linecap="round"/>
+  <rect x="2" y="2" width="92" height="92" rx="22" fill="url(#bgx1)"/>
+  <g clip-path="url(#clx1)">
+    <circle class="m-glow" cx="76" cy="33" r="19" fill="url(#glx1)"/>
+    <g class="m-rays" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round"><path d="M76 13.5v3M89 19l-2.2 2.2M93 33h-3M63 19l2.2 2.2"/></g>
+    <path d="M76 23a8.5 8.5 0 0 0-4.9 15.5v3h9.8v-3A8.5 8.5 0 0 0 76 23z" fill="#fef3c7" stroke="#92400e" stroke-width="1.9" stroke-linejoin="round"/>
+    <path class="m-fil" d="M72.8 33.2l1.6-2.2 1.6 2.2 1.6-2.2 1.6 2.2" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M71.9 44.2h8.2M72.9 47h6.2" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+    <g transform="translate(37 100) scale(1.1) translate(-42 -96)">
+      
+      <path d="M11 98c1-16 12-25 31-25s30 9 31 25z" fill="#1f2a44"/>
+      <path d="M33.5 73.5L42 86l8.5-12.5c-2.6-.9-5.4-1.3-8.5-1.3s-5.9.4-8.5 1.3z" fill="#fff"/>
+      <path d="M33.5 73.5L42 86l-6 10H25zM50.5 73.5L42 86l6 10h11z" fill="#162036"/>
+      <path d="M42 80.6l-6.2-3v6.2zM42 80.6l6.2-3v6.2z" fill="#f59e0b"/><circle cx="42" cy="80.6" r="1.8" fill="#d97706"/>
+      
+      <path d="M37.5 60h9v9.5c-1.4 1.3-2.9 2-4.5 2s-3.1-.7-4.5-2z" fill="#eab792"/>
+      <ellipse cx="29.6" cy="49.5" rx="3.2" ry="4.3" fill="#f2c4a0"/><ellipse cx="54.4" cy="49.5" rx="3.2" ry="4.3" fill="#f2c4a0"/>
+      <path d="M29.6 45.5c0-8.6 5.4-13.3 12.4-13.3s12.4 4.7 12.4 13.3c0 9.4-4.6 17.6-12.4 18.3-7.8-.7-12.4-8.9-12.4-18.3z" fill="#f8d6b9"/>
+      
+      <path d="M29.4 44.5c-.6-5.8 1.4-9.6 5.3-11.6 5.4-1.6 12.6-1.6 17.6.6 2.4 1.8 3.6 5.2 2.9 10.4-1.4-3.2-3.8-5.4-7-6.4-3.9 2.9-10.6 3.9-15.9 4.3-1.4.8-2.4 1.7-2.9 2.7z" fill="#2b1d14"/>
+      
+      <path d="M33.4 43.4c1.6-1.2 3.9-1.5 6-.8M44.6 42.6c2.1-.7 4.4-.4 6 .8" stroke="#2b1d14" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+      <ellipse cx="37" cy="48.6" rx="1.6" ry="1.9" fill="#111827"/><ellipse cx="47" cy="48.6" rx="1.6" ry="1.9" fill="#111827"/>
+      <circle cx="37.6" cy="47.9" r=".55" fill="#fff"/><circle cx="47.6" cy="47.9" r=".55" fill="#fff"/>
+      <g fill="#bfdbfe" fill-opacity=".22" stroke="#111827" stroke-width="1.3"><rect x="32.2" y="44.7" width="9.4" height="7.6" rx="3.4"/><rect x="42.4" y="44.7" width="9.4" height="7.6" rx="3.4"/></g>
+      <path d="M41.6 47.6q.4-.6.8 0M32.2 47.6l-2.4-.9M51.8 47.6l2.4-.9" stroke="#111827" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+      <path d="M38.2 57.4c2 1.5 5.2 1.5 7.6-.6" fill="none" stroke="#7c2d12" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M40.6 53.8q1.4.7 2.8 0" fill="none" stroke="#d8a283" stroke-width="1.1" stroke-linecap="round"/>
+      
+      <path d="M29.5 37.2c3.8-2.4 8-3.4 12.5-3.4s8.7 1 12.5 3.4v-5.8c-3.8-1.9-8-2.8-12.5-2.8s-8.7.9-12.5 2.8z" fill="#111827"/>
+      <path d="M42 16.5L66 25 42 33.5 18 25z" fill="#1f2937" stroke="#0b1220" stroke-width=".8" stroke-linejoin="round"/>
+      <path d="M42 18.6L60.5 25" stroke="#4b5563" stroke-width="1" stroke-linecap="round"/>
+      <path d="M42 25l17.5 2.6v11.5" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M57.6 38.6h3.8l.8 5.2h-5.4z" fill="#f59e0b"/>
+      <circle cx="42" cy="25" r="1.6" fill="#f59e0b"/>
     </g>
-    
-    <path d="M86 44l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#fde68a"/>
-    <path d="M14 18l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#bfdbfe"/>
+    <path d="M14 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#bfdbfe"/>
+    <path d="M88 55l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" fill="#fde68a"/>
   </g>
 </svg>
 </div>
-    <h1 class="pname" aria-label="Edison 的神秘 PDF 工具箱"><span class="en">Edison<svg class="sw" viewBox="0 0 220 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16C46 6 108 4 216 10" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/></svg></span><span class="cn">的神秘 PDF 工具箱</span></h1>
+    <h1 class="pname" aria-label="爱迪生 Edison 的神秘 PDF 工具箱"><span class="row"><span class="zh">爱迪生<svg class="sw" viewBox="0 0 220 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16C46 6 108 4 216 10" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/></svg></span><span class="en">Edison</span></span><span class="cn">的神秘 PDF 工具箱</span></h1>
     <p class="tag">放进 PDF 或照片，改字、整理页面、加水印、压缩、加密，一站搞定。全部在你的浏览器里完成，文件不会离开你的设备。</p>
     <ul class="pills"><li class="mono">v1.1</li><li>免费</li><li>无需注册</li><li>不上传文件</li></ul>
   </div>
@@ -504,7 +522,7 @@ footer{border-top:1px solid var(--line)}
 </div></div>
 <div id="toast" role="status" aria-live="polite"><span id="toasttxt"></span><button id="toastbtn" hidden></button></div>
 <footer><div class="fin">
-  <span class="sig"><span class="en">Edison</span> <span class="cn">的神秘 PDF 工具箱</span></span><span class="v">v1.1</span><span>Provided by Edison</span><span>文件只在你的浏览器里处理，不会上传到任何服务器。</span>
+  <span class="sig"><span class="zh">爱迪生</span> <span class="en">Edison</span> <span class="cn">的神秘 PDF 工具箱</span></span><span class="v">v1.1</span><span>Provided by Edison</span><span>文件只在你的浏览器里处理，不会上传到任何服务器。</span>
   <nav><a href="https://github.com/pymupdf/PyMuPDF">PyMuPDF（AGPL-3.0）</a><a href="https://pyodide.org">Pyodide</a><a id="srca" href="#" hidden>源代码</a></nav>
 </div></footer>
 
@@ -618,7 +636,7 @@ function route(){
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.dataset.view!==v);
   document.body.classList.toggle('at-home',v==='home');document.body.classList.toggle('in-edit',v==='edit');
   $('#toast').classList.remove('on');
-  document.title=(v==='home'?'':(D.name+' · '))+'Edison 的神秘 PDF 工具箱 '+VERSION;
+  document.title=(v==='home'?'':(D.name+' · '))+'爱迪生的神秘 PDF 工具箱 '+VERSION;
   scrollTo(0,0);
 }
 addEventListener('hashchange',route);
