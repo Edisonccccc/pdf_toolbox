@@ -1,8 +1,10 @@
 <p align="center"><img src="logo.svg" width="96" alt=""></p>
 
-# 爱迪生（Edison）的神秘 PDF 工具箱 v1.1
+# PDF Toolbox v1.1
 
-*Provided by Edison*
+*by Edison*
+
+
 
 在浏览器里处理 PDF：编辑文字（真正替换，不是盖住）、合并、拆分、整理页面、压缩、加水印、加页码、图片转 PDF、PDF 转图片、加密、解除密码、提取文字。
 
